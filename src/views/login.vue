@@ -80,7 +80,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
       login(param)
         .then((res: any) => {
           if (["3", "4"].includes(res.data.role)) {
-            ElMessage.success(res.msg);
+            ElMessage.success({ message: res.msg, duration: 1000 });
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("ms_username", param.username);
             localStorage.setItem("ms_role", res.data.role);
@@ -95,7 +95,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
             loading.close();
             router.push("/");
           } else {
-            ElMessage.error("您不是管理员");
+            ElMessage.error({ message: "您不是管理员", duration: 1000 });
           }
           loading.close();
         })

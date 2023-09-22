@@ -32,7 +32,7 @@ request.interceptors.request.use(
     current_url = config.url
     // 本地会话读取 token
     const token = localStorage.getItem('token')
-    if (config.url !== '/login' && token) {
+    if (current_url !== '/login' && token) {
       config.headers!['token'] = token
     }
     // 表单提交
@@ -43,8 +43,8 @@ request.interceptors.request.use(
       })
       config.data = formdata
     }
-    // get提交对参数进行编码
-    if (config.method === 'get' && config.params) {
+    // get或delete提交对参数进行编码
+    if ((config.method === 'get' || config.method === 'delete') && config.params) {
       let url = config.url + '?'
       Object.keys(config.params).forEach((key) => {
         if (config.params[key] !== void 0 && config.params[key] !== null) {
@@ -59,7 +59,14 @@ request.interceptors.request.use(
   },
   // 请求失败
   (error) => {
-    return Promise.reject(error).catch((error) => console.log(error))
+    return Promise.reject(error).catch((error) => {
+      console.log(error)
+      ElMessage({
+        type: 'error',
+        message: '服务器异常，请稍后重试',
+        duration: 1000
+      })
+    })
   }
 )
 
@@ -72,25 +79,18 @@ request.interceptors.response.use(
     const result = response.data
     // 后端返回的状态码为 200 表示处理成功
     if (result.code == 200) {
-      if (current_url == "/login") {
-        return Promise.resolve(result)
-      }
-      ElMessage({
-        type: 'success',
-        message: result.msg || '操作成功'
-      })
       return Promise.resolve(result)
     }
     // 如果未登录或者登录过期
     if (result.code == 401) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("ms_username");
-      localStorage.removeItem("ms_keys")
-      router.push("/login")
+      localStorage.clear();
+      router.push("/login");
+
     }
     ElMessage({
       type: 'error',
-      message: result.msg || '操作失败'
+      message: result.msg || '操作失败',
+      duration: 1000
     })
     // 失败时回调
     return Promise.reject(result).catch((error) => console.log(error))

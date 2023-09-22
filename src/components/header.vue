@@ -47,7 +47,7 @@ import { onMounted } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useRouter } from "vue-router";
 import imgurl from "../assets/img/img.jpg";
-import { logout } from "../api/index";
+import { logout } from "../api/users";
 import { ElMessage } from "element-plus";
 
 const username: string | null = localStorage.getItem("ms_username");
@@ -71,9 +71,8 @@ const handleCommand = (command: string) => {
   if (command == "loginout") {
     logout().then((res: any) => {
       if (res.code == 200) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("ms_username");
-        localStorage.removeItem("ms_keys");
+        ElMessage.success({ message: res.msg, duration: 1000 });
+        localStorage.clear();
         router.push("/login");
       }
     });

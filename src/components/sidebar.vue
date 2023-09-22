@@ -75,6 +75,11 @@ const items = [
         title: "维修工",
         permiss: "2",
       },
+      {
+        index: "/blockManager",
+        title: "区域管理员",
+        permiss: "2",
+      },
     ],
   },
   {

@@ -89,12 +89,6 @@ const closeOther = () => {
 const handleTags = (command: string) => {
   command === "other" ? closeOther() : closeAll();
 };
-
-// 关闭当前页面的标签页
-// tags.closeCurrentTag({
-//     $router: router,
-//     $route: route
-// });
 </script>
 
 <style>

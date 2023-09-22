@@ -6,10 +6,13 @@ import router from './router';
 import { usePermissStore } from './store/permiss';
 import 'element-plus/dist/index.css';
 import './assets/css/icon.css';
+import { RegionSelects } from "v-region";
 
 const app = createApp(App);
 app.use(createPinia());
 app.use(router);
+// 注册地址选择器组件
+app.component("region-selects", RegionSelects)
 
 // 注册elementplus图标
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
