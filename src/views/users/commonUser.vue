@@ -63,13 +63,13 @@
         <el-table-column
           width="120"
           prop="tel"
-          label="用户名/手机号"
+          label="手机号"
           :align="'center'"
         ></el-table-column>
         <el-table-column
           width="180"
           prop="email"
-          label="用户名/邮箱"
+          label="邮箱"
           :align="'center'"
         ></el-table-column>
         <el-table-column width="60" label="性别" :align="'center'">
@@ -358,6 +358,8 @@ import {
   Search,
   Plus,
 } from "@element-plus/icons-vue";
+import { timeFormate } from "../../utils/timeFormat";
+import { rules } from "../../utils/rules";
 
 // 展示数据的结构
 interface TableItem {
@@ -375,21 +377,6 @@ interface TableItem {
   updateBy: string | null;
   updateTime: string | null;
   delFlag: number | null;
-  maintenanceWorkerId: string | null;
-}
-
-// 格式化日期字符串
-function timeFormate(time: string) {
-  if (time) {
-    const date = new Date(time);
-    const year = date.getFullYear(); // 获取年份
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // 获取月份，并补零
-    const day = String(date.getDate()).padStart(2, "0"); // 获取日期，并补零
-    const hour = String(date.getHours()).padStart(2, "0"); // 获取小时，并补零
-    const minute = String(date.getMinutes()).padStart(2, "0"); // 获取分钟，并补零
-    const second = String(date.getSeconds()).padStart(2, "0"); // 获取秒数，并补零
-    return `${year}-${month}-${day} ${hour}:${minute}:${second}`; // 格式化为 "yyyy-MMM-dd HH:mm:ss"
-  }
 }
 
 // 查询条件
@@ -454,7 +441,7 @@ const handleSearch = () => {
   query.pageNum = 1;
   activeIndex.value = "1";
   getUserById(query.id).then((res) => {
-    if (res.data) {
+    if (res.data.userType == query.userType) {
       ElMessage.success({ message: "查询成功", duration: 1000 });
       tableData.value = [res.data];
     } else {
@@ -676,30 +663,6 @@ var form = reactive<any>({
 
 // 校验规则
 const ruleFormRef = ref<FormInstance>();
-const rules = ref<FormRules>({
-  tel: [
-    { required: true, message: "手机号不能为空", trigger: "blur" },
-    { min: 11, max: 11, message: "手机号长度为11位", trigger: "blur" },
-    { pattern: /^1[3-9]\d{9}$/, message: "手机号格式错误", trigger: "blur" },
-  ],
-  email: [
-    {
-      pattern:
-        /^[a-zA-Z0-9_.-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z0-9]{2,6}$/,
-      message: "邮箱格式错误",
-      trigger: "blur",
-    },
-  ],
-  password: [
-    { required: true, message: "密码不能为空", trigger: "blur" },
-    { min: 3, max: 20, message: "密码长度在3~20位", trigger: "blur" },
-  ],
-  nickName: [
-    { required: true, message: "昵称不能为空", trigger: "blur" },
-    { min: 1, max: 20, message: "昵称长度在1~20位", trigger: "blur" },
-  ],
-  realName: [{ min: 2, max: 30, message: "名字长度在2~30位", trigger: "blur" }],
-});
 
 // 清空新增表格数据
 const resetForm = (formEl: FormInstance | undefined) => {

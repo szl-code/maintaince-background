@@ -31,7 +31,7 @@ export function getAllUser(data: any) {
 
 export function getUserById(data: any) {
     return request({
-        url: `/user/${data}`,
+        url: `/user/selectOne/${data}`,
         method: 'get',
         headers: {
             'Content-Type': CONTENT_TYPE.formData
@@ -79,18 +79,6 @@ export function addOneUser(data: any) {
         method: 'post',
         headers: {
             'Content-Type': CONTENT_TYPE.jsonData
-        },
-        data,
-    })
-}
-
-
-export function test(data: any) {
-    return request({
-        url: '/maintenance/update',
-        method: 'post',
-        headers: {
-            'Content-Type': CONTENT_TYPE.fileData
         },
         data,
     })
