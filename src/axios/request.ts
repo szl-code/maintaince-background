@@ -31,8 +31,11 @@ request.interceptors.request.use(
     // 获取当前请求路径
     current_url = config.url
     // 本地会话读取 token
+    const no_token_urls = ["/fittings/selectPage", "/fittings/selectAll", "/fittings/selectLikeAll", "/repairShop/selectPage",
+      "/repairShop/selectAll", "/repairShop/selectLikeAll", "/fittingsType/selectPage", "/fittingsType/selectAll",
+      "/fittingsBrand/selectAll", "/fittingsBrand/selectPage", "/login"];
     const token = localStorage.getItem('token')
-    if (current_url !== '/login' && token) {
+    if (!no_token_urls.includes(current_url) && token) {
       config.headers!['token'] = token
     }
     // 表单提交

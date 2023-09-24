@@ -2,6 +2,7 @@
   <div>
     <div class="container">
       <div class="handle-box">
+        <!-- 搜索框，用于根据用户ID搜索用户信息 -->
         <el-input
           clearable
           v-model="query.id"
@@ -18,18 +19,9 @@
           >重置</el-button
         >
       </div>
-      <el-menu
-        style="margin-bottom: 20px"
-        :default-active="activeIndex"
-        class="el-menu-demo"
-        mode="horizontal"
-        @select="handleSelect"
-      >
-        <el-menu-item index="1">全部</el-menu-item>
-        <el-menu-item index="2">正常</el-menu-item>
-        <el-menu-item index="3">已停用</el-menu-item>
-        <el-menu-item index="4">回收站</el-menu-item>
-      </el-menu>
+      <!-- 顶部菜单导航 -->
+      <top-menu :activeIndex="activeIndex" @select="handleSelect" />
+      <!-- 批量逻辑删除按钮 -->
       <el-button
         v-if="activeIndex != '4'"
         style="margin-bottom: 10px"
@@ -37,6 +29,7 @@
         @click="handleDeleteSelected"
         >批量删除</el-button
       >
+      <!-- 批量物理删除按钮 -->
       <el-button
         v-if="activeIndex == '4'"
         style="margin-bottom: 10px"
@@ -44,6 +37,7 @@
         @click="handleDeleteSelectedReal"
         >批量彻底删除</el-button
       >
+      <!-- 数据展示表格 -->
       <el-table
         max-height="450"
         :data="tableData"
@@ -224,6 +218,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <!-- 分页组件，展示数据总条数和总页数 -->
       <div class="pagination">
         <el-pagination
           background
@@ -236,7 +231,7 @@
       </div>
     </div>
 
-    <!-- 编辑弹出框 -->
+    <!-- 编辑弹出框，可编辑用户部分信息 -->
     <el-dialog title="编辑" v-model="editVisible" width="30%">
       <el-form
         label-width="70px"
@@ -246,6 +241,11 @@
       >
         <el-form-item label="ID">
           <el-input readonly v-model="form.id"></el-input>
+        </el-form-item>
+        <el-form-item label="头像">
+          <el-upload>
+            <el-avatar :size="80" :src="form.avatar" />
+          </el-upload>
         </el-form-item>
         <el-form-item label="手机号" prop="tel">
           <el-input v-model="form.tel"></el-input>
@@ -259,11 +259,6 @@
             <el-radio label="1">女</el-radio>
             <el-radio label="2">未知</el-radio>
           </el-radio-group>
-        </el-form-item>
-        <el-form-item label="头像">
-          <el-upload>
-            <el-avatar :size="80" :src="form.avatar" />
-          </el-upload>
         </el-form-item>
         <el-form-item label="昵称" prop="nickName">
           <el-input v-model="form.nickName"></el-input>
@@ -282,7 +277,7 @@
       </template>
     </el-dialog>
 
-    <!-- 新增弹出框 -->
+    <!-- 新增弹出框，可用于添加新的普通用户 -->
     <el-dialog title="新增" v-model="addVisible" width="30%">
       <el-form
         label-width="80px"
@@ -360,6 +355,7 @@ import {
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
 import { rules } from "../../utils/rules";
+import TopMenu from "../../components/topMenu.vue";
 
 // 展示数据的结构
 interface TableItem {
@@ -410,6 +406,7 @@ getData();
 
 // 默认选中的菜单下标
 const activeIndex = ref("1");
+// 顶部菜单切换时会触发以下的 handleSelect 函数/方法
 const handleSelect = (key: string, keyPath: string[]) => {
   if (key === "1") {
     query.delFlag = null;
@@ -441,7 +438,7 @@ const handleSearch = () => {
   query.pageNum = 1;
   activeIndex.value = "1";
   getUserById(query.id).then((res) => {
-    if (res.data.userType == query.userType) {
+    if (res.data && res.data.userType == query.userType) {
       ElMessage.success({ message: "查询成功", duration: 1000 });
       tableData.value = [res.data];
     } else {
@@ -672,6 +669,7 @@ const resetForm = (formEl: FormInstance | undefined) => {
 
 // 新增用户
 const handleAdd = () => {
+  form.id = null;
   form.nickName = null;
   form.email = null;
   form.password = null;
@@ -687,6 +685,7 @@ const addUser = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
     if (valid) {
+      form.email = form.email ? form.email : null;
       addOneUser(form).then((res: any) => {
         if (res.code == 200) {
           ElMessage.success({ message: "新增成功", duration: 500 });
@@ -756,11 +755,5 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   margin: auto;
   width: 40px;
   height: 40px;
-}
-
-el-table-column {
-  overflow: hidden; /* 隐藏溢出部分 */
-  text-overflow: ellipsis; /* 显示省略号 */
-  white-space: nowrap; /* 禁止文本换行 */
 }
 </style>

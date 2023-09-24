@@ -1,5 +1,5 @@
 import { request, CONTENT_TYPE } from '../axios/request'
-
+// 分页条件查询维修工信息
 export function getAllWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/selectPage',
@@ -10,7 +10,7 @@ export function getAllWorker(data: any) {
         data
     })
 }
-
+// 根据id逻辑查询维修工
 export function getWorkerById(data: any) {
     return request({
         url: `/maintenanceWorkers/selectOne/${data}`,
@@ -20,7 +20,7 @@ export function getWorkerById(data: any) {
         },
     })
 }
-
+// 根据id逻辑删除维修工
 export function deleteWorkerById(params: any) {
     return request({
         url: '/maintenanceWorkers/deleteLogic',
@@ -31,7 +31,7 @@ export function deleteWorkerById(params: any) {
         params,
     })
 }
-
+// 根据id物理删除维修工
 export function deleteWorkerRealById(params: any) {
     return request({
         url: '/maintenanceWorkers/delete',
@@ -42,7 +42,7 @@ export function deleteWorkerRealById(params: any) {
         params,
     })
 }
-
+// 修改维修工信息
 export function updateOneWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/update',
@@ -53,8 +53,7 @@ export function updateOneWorker(data: any) {
         data,
     })
 }
-
-
+// 添加维修工
 export function addOneWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/insert',

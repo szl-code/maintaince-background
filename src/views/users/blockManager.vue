@@ -2,6 +2,7 @@
   <div>
     <div class="container">
       <div class="handle-box">
+        <!-- 搜索输入框，可输入区域经理ID查询区域经理的信息 -->
         <el-input
           clearable
           v-model="query.id"
@@ -18,18 +19,8 @@
           >重置</el-button
         >
       </div>
-      <el-menu
-        style="margin-bottom: 20px"
-        :default-active="activeIndex"
-        class="el-menu-demo"
-        mode="horizontal"
-        @select="handleSelect"
-      >
-        <el-menu-item index="1">全部</el-menu-item>
-        <el-menu-item index="2">正常</el-menu-item>
-        <el-menu-item index="3">已停用</el-menu-item>
-        <el-menu-item index="4">回收站</el-menu-item>
-      </el-menu>
+      <!-- 顶部菜单导航，默认展示全部数据 -->
+      <top-menu :activeIndex="activeIndex" @select="handleSelect" />
       <el-button
         v-if="activeIndex != '4'"
         style="margin-bottom: 10px"
@@ -44,6 +35,7 @@
         @click="handleDeleteSelectedReal"
         >批量彻底删除</el-button
       >
+      <!-- 展示数据的表格 -->
       <el-table
         max-height="450"
         :data="tableData"
@@ -243,15 +235,20 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog title="编辑" v-model="editVisible" width="30%">
+    <el-dialog title="编辑" v-model="editVisible" width="45%">
       <el-form
-        label-width="80px"
+        label-width="100px"
         ref="ruleFormRef"
         :model="form"
         :rules="rules"
       >
         <el-form-item label="ID">
           <el-input readonly v-model="form.id"></el-input>
+        </el-form-item>
+        <el-form-item label="头像">
+          <el-upload>
+            <el-avatar :size="80" :src="form.avatar" />
+          </el-upload>
         </el-form-item>
         <el-form-item label="手机号" prop="tel">
           <el-input v-model="form.tel"></el-input>
@@ -266,14 +263,25 @@
             <el-radio label="2">未知</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="头像">
-          <el-upload>
-            <el-avatar :size="80" :src="form.avatar" />
-          </el-upload>
+        <el-form-item label="旧管理区域">
+          <el-input readonly v-model="form.oldRegion"></el-input>
         </el-form-item>
-        <el-form-item label="管理区域" prop="region">
-          <input readonly v-model="form.region" />
-          <region-selects @change="regionChange" />
+        <el-form-item label="新管理区域">
+          <region-selects v-if="isShow" @change="regionChange" />
+          <el-icon
+            v-if="form.region"
+            style="margin-left: 10px"
+            color="#0fb900"
+            :size="20"
+            ><CircleCheckFilled
+          /></el-icon>
+          <el-icon
+            v-if="flag"
+            style="margin-left: 10px"
+            color="#cc0000"
+            :size="20"
+            ><CircleCloseFilled
+          /></el-icon>
         </el-form-item>
         <el-form-item label="昵称" prop="nickName">
           <el-input v-model="form.nickName"></el-input>
@@ -320,6 +328,23 @@
             <el-radio label="2">未知</el-radio>
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="管理区域" required>
+          <region-selects v-if="isShow" @change="regionChange" />
+          <el-icon
+            v-if="form.region"
+            style="margin-left: 10px"
+            color="#0fb900"
+            :size="20"
+            ><CircleCheckFilled
+          /></el-icon>
+          <el-icon
+            v-if="flag"
+            style="margin-left: 10px"
+            color="#cc0000"
+            :size="20"
+            ><CircleCloseFilled
+          /></el-icon>
+        </el-form-item>
         <el-form-item label="昵称">
           <el-input v-model="form.nickName"></el-input>
         </el-form-item>
@@ -346,7 +371,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { ref, reactive, watch } from "vue";
 import { ElMessage, ElMessageBox, FormInstance } from "element-plus";
 import {
   getAllUser,
@@ -370,6 +395,7 @@ import {
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
 import { rules } from "../../utils/rules";
+import TopMenu from "../../components/topMenu.vue";
 
 // 展示数据的结构
 interface TableItem {
@@ -417,7 +443,7 @@ const getData = () => {
   });
 };
 
-// 初始化加载要展示的用户数据
+// 初始化加载要展示的区域管理员数据
 getData();
 
 // 默认选中的菜单下标
@@ -453,11 +479,11 @@ const handleSearch = () => {
   query.pageNum = 1;
   activeIndex.value = "1";
   getUserById(query.id).then((res) => {
-    if (res.data.userType == query.userType) {
+    if (res.data && res.data.userType == query.userType) {
       ElMessage.success({ message: "查询成功", duration: 1000 });
       tableData.value = [res.data];
     } else {
-      ElMessage.error({ message: "用户ID不存在", duration: 1000 });
+      ElMessage.error({ message: "区域管理员ID不存在", duration: 1000 });
       tableData.value = [];
     }
 
@@ -471,15 +497,15 @@ const handlePageChange = (val: number) => {
   getData();
 };
 
-// 保存被选中的user的id
-const selectedUserIds = ref<any[]>([]);
+// 保存被选中的区域管理员的id
+const selectedBlockManagerIds = ref<any[]>([]);
 
 // 多选操作变化时执行的方法
 const handleSelectionChange = (val: TableItem[]) => {
-  selectedUserIds.value = [];
-  // 将当前选中的id添加到selectedUserIds中
+  selectedBlockManagerIds.value = [];
+  // 将当前选中的id添加到selectedBlockManagerIds中
   val.forEach(({ id }) => {
-    selectedUserIds.value.push(id);
+    selectedBlockManagerIds.value.push(id);
   });
 };
 
@@ -517,11 +543,11 @@ const deleteUserReal = (idList: any) => {
     });
 };
 
-// 彻底删除单个用户操作
+// 彻底删除单个区域管理员操作
 const handleDeleteOneReal = (id: string) => {
   // 二次确认删除
   ElMessageBox.confirm(
-    `彻底删除后无法恢复，确定要删除用户 ${id} 吗？`,
+    `彻底删除后无法恢复，确定要删除区域管理员 ${id} 吗？`,
     "提示",
     {
       type: "warning",
@@ -533,26 +559,30 @@ const handleDeleteOneReal = (id: string) => {
     .catch(() => {});
 };
 
-// 彻底删除多个用户操作
+// 彻底删除多个区域管理员操作
 const handleDeleteSelectedReal = () => {
-  if (selectedUserIds.value.length <= 0) {
-    ElMessage.error("请选择要彻底删除的用户");
+  if (selectedBlockManagerIds.value.length <= 0) {
+    ElMessage.error("请选择要彻底删除的区域管理员");
     return;
   }
   // 二次确认删除
-  ElMessageBox.confirm("彻底删除后无法恢复，确定要删除这些用户吗？", "提示", {
-    type: "warning",
-  })
+  ElMessageBox.confirm(
+    "彻底删除后无法恢复，确定要删除这些区域管理员吗？",
+    "提示",
+    {
+      type: "warning",
+    }
+  )
     .then(() => {
-      deleteUserReal(selectedUserIds.value);
+      deleteUserReal(selectedBlockManagerIds.value);
     })
     .catch(() => {});
 };
 
-// 逻辑删除单个用户操作
+// 逻辑删除单个区域管理员操作
 const handleDeleteOne = (id: string) => {
   // 二次确认删除
-  ElMessageBox.confirm(`确定要删除用户 ${id} 吗？`, "提示", {
+  ElMessageBox.confirm(`确定要删除区域管理员 ${id} 吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -561,33 +591,36 @@ const handleDeleteOne = (id: string) => {
     .catch(() => {});
 };
 
-// 逻辑删除多个用户操作
+// 逻辑删除多个区域管理员操作
 const handleDeleteSelected = () => {
-  if (selectedUserIds.value.length <= 0) {
-    ElMessage.error("请选择要删除的用户");
+  if (selectedBlockManagerIds.value.length <= 0) {
+    ElMessage.error("请选择要删除的区域管理员");
     return;
   }
   // 二次确认删除
-  ElMessageBox.confirm("确定要删除这些用户吗？", "提示", {
+  ElMessageBox.confirm("确定要删除这些区域管理员吗？", "提示", {
     type: "warning",
   })
     .then(() => {
-      deleteUser(selectedUserIds.value);
+      deleteUser(selectedBlockManagerIds.value);
     })
     .catch(() => {});
 };
 
-// 冻结用户
+// 冻结区域管理员
 const handleLockOne = (id: string) => {
   // 二次确认冻结
-  ElMessageBox.confirm(`确定要冻结用户${id}吗？`, "提示", {
+  ElMessageBox.confirm(`确定要冻结区域管理员${id}吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
       updateOneUser({ id: id, status: 1 })
         .then((res: any) => {
           if (res.code == 200) {
-            ElMessage.success({ message: "冻结用户成功", duration: 1000 });
+            ElMessage.success({
+              message: "冻结区域管理员成功",
+              duration: 1000,
+            });
             setTimeout(() => {
               getData();
             }, 1000);
@@ -603,17 +636,20 @@ const handleLockOne = (id: string) => {
     .catch(() => {});
 };
 
-// 解冻用户
+// 解冻区域管理员
 const handleUnlockOne = (id: string) => {
   // 二次确认解冻
-  ElMessageBox.confirm(`确定要解冻用户${id}吗？`, "提示", {
+  ElMessageBox.confirm(`确定要解冻区域管理员${id}吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
       updateOneUser({ id: id, status: 0 })
         .then((res: any) => {
           if (res.code == 200) {
-            ElMessage.success({ message: "解冻用户成功", duration: 1000 });
+            ElMessage.success({
+              message: "解冻区域管理员成功",
+              duration: 1000,
+            });
             setTimeout(() => {
               getData();
             }, 1000);
@@ -629,10 +665,10 @@ const handleUnlockOne = (id: string) => {
     .catch(() => {});
 };
 
-// 还原用户为未删除状态
+// 还原区域管理员为未删除状态
 const handleRestoreOne = (id: string) => {
   // 二次确认解冻
-  ElMessageBox.confirm(`确定将用户${id}移出回收站吗？`, "提示", {
+  ElMessageBox.confirm(`确定将区域管理员${id}移出回收站吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -658,7 +694,7 @@ const handleRestoreOne = (id: string) => {
 // 表格编辑时弹窗和保存
 const editVisible = ref(false);
 
-// 表格新增用户时弹窗和保存
+// 表格新增区域管理员时弹窗和保存
 const addVisible = ref(false);
 
 // 编辑和新增表格的数据
@@ -667,11 +703,13 @@ var form = reactive<any>({
   nickName: null,
   password: null,
   region: null,
+  oldRegion: null,
   email: null,
   tel: null,
   sex: null,
   avatar: null,
   realName: null,
+  userType: null,
 });
 
 // 校验规则
@@ -683,24 +721,38 @@ const resetForm = (formEl: FormInstance | undefined) => {
   formEl.resetFields();
 };
 
-// 新增用户
+// 控制地址选择器后的CircleCloseFilled图标是否展示，false-不展示，true-展示
+const flag = ref(false);
+// 用于刷新地址选择器组件，true-展示组件（重置组件），false-不展示组件（销毁组件）
+const isShow = ref(true);
+
+// 新增区域管理员
 const handleAdd = () => {
+  form.id = null;
   form.nickName = null;
   form.email = null;
   form.password = null;
   form.region = null;
+  form.oldRegion = null;
   form.tel = null;
   form.sex = "0";
+  form.userType = "3";
   form.avatar = null;
   form.realName = null;
-  addVisible.value = true;
+  flag.value = false;
+  isShow.value = false;
+  setTimeout(() => {
+    isShow.value = true;
+    addVisible.value = true;
+  }, 100);
 };
 
-// 提交新增的用户信息
+// 提交新增的区域管理员信息
 const addUser = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
-    if (valid) {
+    if (valid && form.region) {
+      form.email = form.email ? form.email : null;
       addOneUser(form).then((res: any) => {
         if (res.code == 200) {
           ElMessage.success({ message: "新增成功", duration: 500 });
@@ -710,45 +762,64 @@ const addUser = async (formEl: FormInstance | undefined) => {
           }, 500);
         }
       });
+    } else if (valid) {
+      flag.value = true;
     }
   });
 };
 
-// 编辑用户
+// 编辑区域管理员
 const handleEdit = (row: any) => {
+  form.oldRegion = row.region;
+  form.region = null;
   form.id = row.id;
   form.nickName = row.nickName;
   form.email = row.email;
+  form.userType = null;
   form.tel = row.tel;
   form.sex = row.sex;
   form.avatar = row.avatar;
   form.realName = row.realName;
-  editVisible.value = true;
+  flag.value = false;
+  isShow.value = false;
+  setTimeout(() => {
+    isShow.value = true;
+    editVisible.value = true;
+  }, 100);
 };
+
 // 记录选中的区域并拼接
 function regionChange(data: any) {
-  if (data.area && data.area.value) {
+  if (!data.province || !data.province.value) {
+    form.region = null;
+    flag.value = false;
+  } else if (data.area && data.area.value) {
     form.region = data.province.value + data.city.value + data.area.value;
+    flag.value = false;
   } else {
     form.region = null;
+    flag.value = true;
   }
 }
-// 提交修改后的用户信息
+
+// 提交修改后的区域管理员信息
 const saveEdit = async (formEl: FormInstance | undefined) => {
-  ElMessage.success(form.region);
-  // if (!formEl) return;
-  // await formEl.validate((valid, fields) => {
-  //   if (valid) {
-  //     form.email = form.email ? form.email : null;
-  //     updateOneUser(form).then((res: any) => {
-  //       if (res.code == 200) {
-  //         ElMessage.success({ message: "修改成功", duration: 1000 });
-  //         editVisible.value = false;
-  //         getData();
-  //       }
-  //     });
-  //   }
-  // });
+  if (!formEl) return;
+  await formEl.validate((valid, fields) => {
+    if (valid && !flag.value) {
+      form.email = form.email ? form.email : null;
+      form.region = form.region ? form.region : null;
+      updateOneUser(form).then((res: any) => {
+        if (res.code == 200) {
+          ElMessage.success({ message: "修改成功", duration: 1000 });
+          editVisible.value = false;
+          getData();
+        }
+      });
+    } else {
+      ElMessage.error("数据格式不规范");
+    }
+  });
 };
 </script>
 
@@ -779,11 +850,5 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   margin: auto;
   width: 40px;
   height: 40px;
-}
-
-el-table-column {
-  overflow: hidden; /* 隐藏溢出部分 */
-  text-overflow: ellipsis; /* 显示省略号 */
-  white-space: nowrap; /* 禁止文本换行 */
 }
 </style>

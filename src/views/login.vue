@@ -47,7 +47,7 @@ import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 import { Lock, User } from "@element-plus/icons-vue";
 import { Loading } from "element-plus/es/components/loading/src/service";
-import { login } from "../api/index";
+import { login } from "../api/users";
 
 const router = useRouter();
 const param = reactive({

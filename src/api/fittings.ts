@@ -1,8 +1,9 @@
 import { request, CONTENT_TYPE } from '../axios/request'
 
-export function login(data: any) {
+// 条件分页查询配件
+export function getAllFittings(data: any) {
     return request({
-        url: '/login',
+        url: '/fittings/selectPage',
         method: 'post',
         headers: {
             'Content-Type': CONTENT_TYPE.jsonData
@@ -10,38 +11,30 @@ export function login(data: any) {
         data
     })
 }
-
-export function logout() {
+// 根据品牌或类型模糊查询配件
+export function getFittingsLike(data: any) {
     return request({
-        url: '/logout',
-        method: 'get',
-    })
-}
-
-export function getAllUser(data: any) {
-    return request({
-        url: '/user/getAll',
+        url: "/fittings/selectLikeAll",
         method: 'post',
         headers: {
-            'Content-Type': CONTENT_TYPE.jsonData
+            'Content-Type': CONTENT_TYPE.formData
         },
-        data
     })
 }
-
-export function getUserById(data: any) {
+// 根据id查询配件
+export function getFittingsById(data: any) {
     return request({
-        url: `/user/selectOne/${data}`,
+        url: `/fittings/selectOne/${data}`,
         method: 'get',
         headers: {
             'Content-Type': CONTENT_TYPE.formData
         },
     })
 }
-
-export function deleteUserById(params: any) {
+// 根据id逻辑删除配件
+export function deleteFittingsById(params: any) {
     return request({
-        url: '/user/deleteLogic',
+        url: '/fittings/deleteLogic',
         method: 'delete',
         headers: {
             'Content-Type': CONTENT_TYPE.formData
@@ -49,10 +42,10 @@ export function deleteUserById(params: any) {
         params,
     })
 }
-
-export function deleteUserRealById(params: any) {
+// 根据id物理删除配件
+export function deleteFittingsRealById(params: any) {
     return request({
-        url: '/user/delete',
+        url: '/fittings/delete',
         method: 'delete',
         headers: {
             'Content-Type': CONTENT_TYPE.formData
@@ -60,25 +53,24 @@ export function deleteUserRealById(params: any) {
         params,
     })
 }
-
-export function updateOneUser(data: any) {
+// 修改配件信息
+export function updateOneFittings(data: any) {
     return request({
-        url: '/user/update',
-        method: 'put',
+        url: '/fittings/update',
+        method: 'post',
         headers: {
             'Content-Type': CONTENT_TYPE.jsonData
         },
         data,
     })
 }
-
-
-export function addOneUser(data: any) {
+// 添加配件
+export function addOneFittings(data: any) {
     return request({
-        url: '/user/insert',
+        url: '/fittings/insert',
         method: 'post',
         headers: {
-            'Content-Type': CONTENT_TYPE.jsonData
+            'Content-Type': CONTENT_TYPE.fileData
         },
         data,
     })

@@ -1,5 +1,6 @@
 import { request, CONTENT_TYPE } from '../axios/request'
 
+// 登录
 export function login(data: any) {
     return request({
         url: '/login',
@@ -10,14 +11,14 @@ export function login(data: any) {
         data
     })
 }
-
+// 退出登录
 export function logout() {
     return request({
         url: '/logout',
         method: 'get',
     })
 }
-
+// 条件分页查询用户
 export function getAllUser(data: any) {
     return request({
         url: '/user/getAll',
@@ -28,7 +29,7 @@ export function getAllUser(data: any) {
         data
     })
 }
-
+// 根据id查询用户
 export function getUserById(data: any) {
     return request({
         url: `/user/selectOne/${data}`,
@@ -38,7 +39,7 @@ export function getUserById(data: any) {
         },
     })
 }
-
+// 根据id逻辑删除用户
 export function deleteUserById(params: any) {
     return request({
         url: '/user/deleteLogic',
@@ -49,7 +50,7 @@ export function deleteUserById(params: any) {
         params,
     })
 }
-
+// 根据id物理删除用户
 export function deleteUserRealById(params: any) {
     return request({
         url: '/user/delete',
@@ -60,7 +61,7 @@ export function deleteUserRealById(params: any) {
         params,
     })
 }
-
+// 修改用户信息
 export function updateOneUser(data: any) {
     return request({
         url: '/user/update',
@@ -71,8 +72,7 @@ export function updateOneUser(data: any) {
         data,
     })
 }
-
-
+// 添加用户
 export function addOneUser(data: any) {
     return request({
         url: '/user/insert',
