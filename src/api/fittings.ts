@@ -59,7 +59,7 @@ export function updateOneFittings(data: any) {
         url: '/fittings/update',
         method: 'post',
         headers: {
-            'Content-Type': CONTENT_TYPE.jsonData
+            'Content-Type': CONTENT_TYPE.fileData
         },
         data,
     })
