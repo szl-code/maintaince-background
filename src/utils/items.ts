@@ -1,0 +1,79 @@
+// 维修表数据结构
+export interface MaintenanceItem {
+    id: string | null;
+    vehicle: string | null;
+    image: string | null;
+    text: string | null;
+    happendAddress: string | null;
+    towingFees: number | null;
+    maintenanceFees: number | null;
+    fittingFees: number | null;
+    workerId: string | null;
+    shopName: string | null;
+    shopAddress: string | null;
+    shopTel: string | null;
+    status: string | null;
+    comment: string | null;
+    commentStar: number | null;
+    createBy: string | null;
+    createTime: string | null;
+    updateBy: string | null;
+    updateTime: string | null;
+    delFlag: number | null;
+}
+// 配件表部分字段（维修工单管理使用）
+export interface FittingItem {
+    id: string | null;
+    name: string | null;
+    model: string | null;
+    num: number | 0;
+    shop: string | null;
+    price: number | 0;
+    unitPrice: number | 0;
+}
+// 维修工表部分字段（维修工单管理使用）
+export interface MaintenanceWorkerItem {
+    id: string | null;
+    realName: string | null;
+    sex: string | null;
+    avatar: string | null;
+    level: string | null;
+}
+// 汽车表部分字段（维修工单管理使用）
+export interface VehicleInformationItem {
+    id: string | null;
+    models: string | null;
+    licensePlate: string | null;
+    vehicleIdNumber: string | null;
+    brand: string | null;
+    color: string | null;
+    fuelType: string | null;
+    year: string | null;
+}
+// 维修工管理使用，维修工绑定的用户部分信息
+export interface user {
+    id: string | null;
+    nickName: string | null;
+    region: string | null;
+    email: null,
+    tel: string | null;
+}
+// 维修工管理使用，维修工信息
+export interface maintenanceWorkers {
+    id: string | null;
+    status: string | null;
+    idCard: string | null;
+    realName: string | null;
+    sex: string | null;
+    avatar: string | null;
+    certificate: string | null;
+    level: string | null;
+    deposit: number | null;
+    commentStar: number | null;
+    commentNum: number | null;
+    createBy: null,
+    createTime: string | null;
+    updateBy: string | null;
+    updateTim: string | null;
+    delFlag: number | null;
+}
