@@ -12,24 +12,39 @@
         <el-button type="primary" :icon="Search" @click="handleSearch"
           >搜索</el-button
         >
-        <el-button type="primary" :icon="Plus" @click="handleAdd"
-          >新增</el-button
-        >
         <el-button type="success" :icon="Refresh" @click="reset"
           >重置</el-button
         >
       </div>
-      <!-- 顶部菜单导航，默认展示全部数据 -->
-      <top-menu :activeIndex="activeIndex" @select="handleSelect" />
+      <!-- 顶部菜单导航 -->
+      <el-menu
+        style="margin-bottom: 20px"
+        :default-active="activeIndex"
+        mode="horizontal"
+        @select="handleSelect"
+      >
+        <el-menu-item index="1">全部</el-menu-item>
+        <el-menu-item index="2">待分配</el-menu-item>
+        <el-menu-item index="3">待接单</el-menu-item>
+        <el-menu-item index="4">已接单</el-menu-item>
+        <el-menu-item index="5">待支付配件费用</el-menu-item>
+        <el-menu-item index="6">已支付配件费用</el-menu-item>
+        <el-menu-item index="7">待支付服务费用</el-menu-item>
+        <el-menu-item index="8">已支付服务费用</el-menu-item>
+        <el-menu-item index="9">已完成</el-menu-item>
+        <el-menu-item index="10">未评价</el-menu-item>
+        <el-menu-item index="11">已评价</el-menu-item>
+        <el-menu-item index="12">回收站</el-menu-item>
+      </el-menu>
       <el-button
-        v-if="activeIndex != '4'"
+        v-if="['9', '10', '11'].includes(activeIndex)"
         style="margin-bottom: 10px"
         type="primary"
         @click="handleDeleteSelected"
         >批量删除</el-button
       >
       <el-button
-        v-if="activeIndex == '4'"
+        v-if="activeIndex == '12'"
         style="margin-bottom: 10px"
         type="primary"
         @click="handleDeleteSelectedReal"
@@ -47,94 +62,186 @@
       >
         <el-table-column fixed="left" type="selection" width="55" />
         <el-table-column
-          prop="id"
+          prop="maintenance.id"
           label="维修工单ID"
           width="180"
           :align="'center'"
         ></el-table-column>
         <el-table-column
           width="120"
-          prop="tel"
-          label="手机号"
+          prop="name"
+          label="客户姓名"
           :align="'center'"
         ></el-table-column>
         <el-table-column
-          width="180"
-          prop="email"
-          label="邮箱"
+          width="120"
+          prop="tel"
+          label="客户手机号"
           :align="'center'"
         ></el-table-column>
-        <el-table-column width="60" label="性别" :align="'center'">
+        <el-table-column width="140" label="当前状态" :align="'center'">
           <template #default="scope">
-            <div v-if="scope.row.sex == '0'">男</div>
-            <div v-else-if="scope.row.sex == '1'">女</div>
-            <div v-else>未知</div>
+            <el-tag
+              v-if="
+                scope.row.maintenance.status === 0 &&
+                scope.row.maintenance.workerId == null
+              "
+              type="danger"
+              >待分配</el-tag
+            >
+            <el-tag
+              v-if="
+                scope.row.maintenance.status === 0 &&
+                scope.row.maintenance.workerId != null
+              "
+              type="danger"
+              >待接单</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 1">已接单</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 2"
+              >已支付配件费用</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 3"
+              >已支付服务费用</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 4" type="success"
+              >已完成</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 5" type="success"
+              >已评价</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 6" type="success"
+              >未评价</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 7"
+              >待支付配件费用</el-tag
+            ><el-tag v-if="scope.row.maintenance.status === 8"
+              >待支付服务费用</el-tag
+            ><el-tag
+              v-if="
+                ![0, 1, 2, 3, 4, 5, 6, 7, 8].includes(
+                  scope.row.maintenance.status
+                )
+              "
+              type="warning"
+              >错误的状态</el-tag
+            >
           </template>
         </el-table-column>
-        <el-table-column label="头像" :align="'center'">
+        <el-table-column width="120" label="车辆信息" :align="'center'">
+          <template #default="scope">
+            <el-button
+              type="success"
+              text
+              @click="showVehicleInfo(scope.row.vehicleInformation)"
+              >查看详情</el-button
+            >
+          </template>
+        </el-table-column>
+        <el-table-column label="故障图片" :align="'center'">
           <template #default="scope">
             <el-image
               class="table-td-thumb"
-              :src="scope.row.avatar"
+              :src="scope.row.image"
               :z-index="10"
-              :preview-src-list="[scope.row.avatar]"
+              :preview-src-list="[scope.row.maintenance.image]"
               preview-teleported
             >
             </el-image>
           </template>
         </el-table-column>
-        <el-table-column
-          prop="nickName"
-          label="昵称"
-          :align="'center'"
-        ></el-table-column>
-        <el-table-column min-width="100" label="真实姓名" :align="'center'"
-          ><template #default="scope"
-            ><span
+        <el-table-column width="200" label="故障描述" :align="'center'">
+          <template #default="scope">
+            <span
               style="
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
               "
-              >{{ scope.row.realName }}</span
-            ></template
-          ></el-table-column
-        >
-        <el-table-column width="70" label="状态" :align="'center'">
+              >{{ scope.row.maintenance.text }}</span
+            >
+          </template>
+        </el-table-column>
+        <el-table-column width="150" label="故障发生地点" :align="'center'">
           <template #default="scope">
-            <el-tag v-if="scope.row.status === '0'" :type="'success'"
-              >正常</el-tag
-            ><el-tag v-else :type="'danger'">停用</el-tag>
+            <span
+              style="
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              >{{ scope.row.maintenance.happenedAddress }}</span
+            >
+          </template>
+        </el-table-column>
+        <el-table-column width="120" label="维修工信息" :align="'center'">
+          <template #default="scope">
+            <el-button
+              v-if="scope.row.maintenanceWorkers"
+              type="success"
+              text
+              @click="showWorkerVisibleInfo(scope.row.maintenanceWorkers)"
+              >查看详情</el-button
+            >
+          </template>
+        </el-table-column>
+        <el-table-column width="140" label="维修厂名称" :align="'center'">
+          <template #default="scope">
+            <span
+              style="
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              >{{ scope.row.maintenance.shopName }}</span
+            >
+          </template>
+        </el-table-column>
+        <el-table-column width="140" label="维修厂地址" :align="'center'">
+          <template #default="scope">
+            <span
+              style="
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              >{{ scope.row.maintenance.shopAddress }}</span
+            >
           </template>
         </el-table-column>
         <el-table-column
-          width="180"
-          prop="region"
-          label="管理区域"
+          width="140"
+          label="维修厂电话"
+          prop="maintenance.shopTel"
           :align="'center'"
-        ></el-table-column>
+        >
+        </el-table-column>
+        <el-table-column width="120" label="收费和评价" :align="'center'">
+          <template #default="scope">
+            <el-button
+              type="success"
+              text
+              @click="showCommentAndFees(scope.row.maintenance)"
+              >查看详情</el-button
+            >
+          </template>
+        </el-table-column>
 
         <el-table-column
           width="180"
           :align="'center'"
-          prop="createBy"
+          prop="maintenance.createBy"
           label="创建者"
         ></el-table-column>
         <el-table-column width="160" :align="'center'" label="创建时间">
           <template #default="scope">
-            {{ timeFormate(scope.row.createTime) }}
+            {{ timeFormate(scope.row.maintenance.createTime) }}
           </template>
         </el-table-column>
 
         <el-table-column
           width="180"
           :align="'center'"
-          prop="updateBy"
+          prop="maintenance.updateBy"
           label="更新者"
         ></el-table-column>
         <el-table-column width="160" :align="'center'" label="更新时间">
           <template #default="scope">
-            {{ timeFormate(scope.row.updateTime) }}
+            {{ timeFormate(scope.row.maintenance.updateTime) }}
           </template>
         </el-table-column>
 
@@ -143,7 +250,10 @@
             <div
               style="display: flex; align-item: center; justify-content: center"
             >
-              <el-icon v-if="scope.row.delFlag === 1" color="#0fb900" :size="20"
+              <el-icon
+                v-if="scope.row.maintenance.delFlag === 1"
+                color="#0fb900"
+                :size="20"
                 ><CircleCheckFilled
               /></el-icon>
               <el-icon v-else color="#cc0000" :size="20">
@@ -161,59 +271,53 @@
         >
           <template #default="scope">
             <div style="display: flex; justify-content: center">
-              <div v-if="scope.row.status == 0 && scope.row.delFlag == 0">
-                <el-button text :icon="Edit" @click="handleEdit(scope.row)">
-                  编辑
-                </el-button>
-              </div>
-              <div v-if="scope.row.status == 1 && scope.row.delFlag == 0">
+              <div
+                v-if="
+                  scope.row.maintenance.status == 0 &&
+                  scope.row.maintenance.delFlag == 0 &&
+                  scope.row.maintenance.workerId == null
+                "
+              >
                 <el-button
-                  style="color: rgb(51, 156, 51)"
                   text
-                  :icon="Unlock"
-                  @click="handleUnlockOne(scope.row.id)"
+                  :icon="Bicycle"
+                  style="color: rgb(231, 154, 0)"
+                  @click="handleDispatchOrder(scope.row.maintenance.id)"
                 >
-                  解冻
+                  派单
                 </el-button>
               </div>
-              <div>
-                <div v-if="scope.row.status == 0 && scope.row.delFlag == 0">
-                  <el-button
-                    class="red"
-                    text
-                    :icon="Lock"
-                    @click="handleLockOne(scope.row.id)"
-                  >
-                    冻结
-                  </el-button>
-                </div>
-                <div v-if="scope.row.delFlag == 0">
-                  <el-button
-                    text
-                    :icon="Delete"
-                    class="red"
-                    @click="handleDeleteOne(scope.row.id)"
-                  >
-                    删除
-                  </el-button>
-                </div>
-              </div>
-              <div v-if="scope.row.delFlag == 1">
-                <el-button
-                  style="color: rgb(51, 156, 51)"
-                  text
-                  :icon="Switch"
-                  @click="handleRestoreOne(scope.row.id)"
-                >
-                  还原
-                </el-button>
-              </div>
-              <div v-if="scope.row.delFlag == 1">
+              <div
+                v-if="
+                  [4, 5, 6].includes(scope.row.maintenance.status) &&
+                  scope.row.maintenance.delFlag == 0
+                "
+              >
                 <el-button
                   text
                   :icon="Delete"
                   class="red"
-                  @click="handleDeleteOneReal(scope.row.id)"
+                  @click="handleDeleteOne(scope.row.maintenance.id)"
+                >
+                  删除
+                </el-button>
+              </div>
+              <div v-if="scope.row.maintenance.delFlag == 1">
+                <el-button
+                  style="color: rgb(51, 156, 51)"
+                  text
+                  :icon="Switch"
+                  @click="handleRestoreOne(scope.row.maintenance.id)"
+                >
+                  还原
+                </el-button>
+              </div>
+              <div v-if="scope.row.maintenance.delFlag == 1">
+                <el-button
+                  text
+                  :icon="Delete"
+                  class="red"
+                  @click="handleDeleteOneReal(scope.row.maintenance.id)"
                 >
                   彻底删除
                 </el-button>
@@ -234,158 +338,178 @@
       </div>
     </div>
 
-    <!-- 编辑弹出框 -->
-    <el-dialog title="编辑" v-model="editVisible" width="45%">
-      <el-form
-        label-width="100px"
-        ref="ruleFormRef"
-        :model="form"
-        :rules="rules"
-      >
-        <el-form-item label="维修工单ID">
-          <el-input readonly v-model="form.id"></el-input>
+    <!-- 车辆信息弹出框 -->
+    <el-dialog title="车辆信息" v-model="carVisible" width="40%">
+      <el-form label-width="90px" :model="carInfo">
+        <el-form-item label="车辆ID">
+          <el-input readonly v-model="carInfo.id"></el-input>
         </el-form-item>
-        <el-form-item label="头像">
-          <el-upload>
-            <el-avatar :size="80" :src="form.avatar" />
-          </el-upload>
+        <el-form-item label="车型">
+          <el-input readonly v-model="carInfo.models"></el-input>
         </el-form-item>
-        <el-form-item label="手机号" prop="tel">
-          <el-input v-model="form.tel"></el-input>
+        <el-form-item label="车牌号">
+          <el-input readonly v-model="carInfo.licensePlate"></el-input>
         </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email"></el-input>
+        <el-form-item label="车辆识别码">
+          <el-input readonly v-model="carInfo.vehicleIdNumber"></el-input>
         </el-form-item>
-        <el-form-item label="性别">
-          <el-radio-group v-model="form.sex">
-            <el-radio label="0">男</el-radio>
-            <el-radio label="1">女</el-radio>
-            <el-radio label="2">未知</el-radio>
-          </el-radio-group>
+        <el-form-item label="车辆品牌">
+          <el-input readonly v-model="carInfo.brand"></el-input>
         </el-form-item>
-        <el-form-item label="旧管理区域">
-          <el-input readonly v-model="form.oldRegion"></el-input>
+        <el-form-item label="车身颜色">
+          <el-input v-model="carInfo.color"></el-input>
         </el-form-item>
-        <el-form-item label="新管理区域">
-          <region-selects v-if="isShow" @change="regionChange" />
-          <el-icon
-            v-if="form.region"
-            style="margin-left: 10px"
-            color="#0fb900"
-            :size="20"
-            ><CircleCheckFilled
-          /></el-icon>
-          <el-icon
-            v-if="flag"
-            style="margin-left: 10px"
-            color="#cc0000"
-            :size="20"
-            ><CircleCloseFilled
-          /></el-icon>
+        <el-form-item label="燃油类型">
+          <el-input v-model="carInfo.fuelType"></el-input>
         </el-form-item>
-        <el-form-item label="昵称" prop="nickName">
-          <el-input v-model="form.nickName"></el-input>
-        </el-form-item>
-        <el-form-item label="真实姓名" prop="realName">
-          <el-input v-model="form.realName"></el-input>
+        <el-form-item label="年份">
+          <el-input v-model="carInfo.year"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false">取 消</el-button>
-          <el-button type="primary" @click="saveEdit(ruleFormRef)"
-            >确 定</el-button
-          >
+          <el-button @click="carVisible = false">退出</el-button>
         </span>
       </template>
     </el-dialog>
-
-    <!-- 新增弹出框 -->
-    <el-dialog title="新增" v-model="addVisible" width="30%">
-      <el-form
-        label-width="80px"
-        ref="ruleFormRef"
-        :model="form"
-        :rules="rules"
-      >
-        <el-form-item label="手机号" prop="tel">
-          <el-input v-model="form.tel"></el-input>
+    <!-- 维修工信息弹出框 -->
+    <el-dialog title="车辆信息" v-model="workerVisible" width="40%">
+      <el-form label-width="90px" :model="workerInfo">
+        <el-form-item label="维修工ID">
+          <el-input readonly v-model="workerInfo.id"></el-input>
         </el-form-item>
-        <el-form-item label="密码" prop="password">
-          <el-input
-            type="password"
-            show-password
-            v-model="form.password"
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email"></el-input>
+        <el-form-item label="姓名">
+          <el-input readonly v-model="workerInfo.realName"></el-input>
         </el-form-item>
         <el-form-item label="性别">
-          <el-radio-group v-model="form.sex">
-            <el-radio label="0">男</el-radio>
-            <el-radio label="1">女</el-radio>
-            <el-radio label="2">未知</el-radio>
-          </el-radio-group>
+          <el-input readonly v-model="workerInfo.sex"></el-input>
         </el-form-item>
-        <el-form-item label="管理区域" required>
-          <region-selects v-if="isShow" @change="regionChange" />
-          <el-icon
-            v-if="form.region"
-            style="margin-left: 10px"
-            color="#0fb900"
-            :size="20"
-            ><CircleCheckFilled
-          /></el-icon>
-          <el-icon
-            v-if="flag"
-            style="margin-left: 10px"
-            color="#cc0000"
-            :size="20"
-            ><CircleCloseFilled
-          /></el-icon>
+        <el-form-item label="工作照">
+          <el-avatar
+            :size="80"
+            shape="square"
+            :src="workerInfo.avatar"
+          ></el-avatar>
         </el-form-item>
-        <el-form-item label="昵称">
-          <el-input v-model="form.nickName"></el-input>
-        </el-form-item>
-        <el-form-item label="真实姓名">
-          <el-input v-model="form.realName"></el-input>
+        <el-form-item label="技能等级">
+          <el-input readonly v-model="workerInfo.level"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button
-          style="position: absolute; left: 50px"
-          type="warning"
-          @Click="resetForm(ruleFormRef)"
-          >清空</el-button
-        >
         <span class="dialog-footer">
-          <el-button @click="addVisible = false">取 消</el-button>
-          <el-button type="primary" @click="addUser(ruleFormRef)"
-            >确 定</el-button
-          >
+          <el-button @click="workerVisible = false">退出</el-button>
         </span>
       </template>
+    </el-dialog>
+    <!-- 费用和评论信息弹出框 -->
+    <el-dialog
+      title="费用和评论信息"
+      v-model="commentAndFeesVisible"
+      width="40%"
+    >
+      <el-form label-width="90px" :model="commentAndFeesInfo">
+        <el-form-item label="拖车费/元">
+          <el-input readonly v-model="commentAndFeesInfo.towingFees"></el-input>
+        </el-form-item>
+        <el-form-item label="服务费/元">
+          <el-input
+            readonly
+            v-model="commentAndFeesInfo.maintenanceFees"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="配件费/元">
+          <el-input
+            readonly
+            v-model="commentAndFeesInfo.fittingFees"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="该单评论">
+          <el-input readonly v-model="commentAndFeesInfo.comment"></el-input>
+        </el-form-item>
+        <el-form-item label="星级评分">
+          <el-rate disabled v-model="commentAndFeesInfo.commentStar" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="commentAndFeesVisible = false">退出</el-button>
+        </span>
+      </template>
+    </el-dialog>
+    <!-- 派单选择维修工弹出框 -->
+    <el-dialog title="选择维修工" v-model="chooseWorkerVisible" width="80%">
+      <el-table
+        height="500"
+        :data="workerListToChoose.workerList"
+        :border="true"
+        style="width: 100%"
+      >
+        <el-table-column
+          prop="id"
+          label="维修工ID"
+          width="180"
+          :align="'center'"
+        />
+        <el-table-column width="80" label="工作照" :align="'center'">
+          <template #default="scope">
+            <el-image
+              class="table-td-thumb"
+              :src="scope.row.avatar"
+              :z-index="10"
+              :preview-src-list="[scope.row.avatar]"
+              preview-teleported
+            >
+            </el-image>
+          </template>
+        </el-table-column>
+        <el-table-column width="100" label="技能等级" :align="'center'">
+          <template #default="scope">
+            <div v-if="scope.row.level == '0'">初级</div>
+            <div v-else-if="scope.row.level == '1'">中级</div>
+            <div v-else-if="scope.row.level == '2'">高级</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="realName" label="姓名" :align="'center'" />
+        <el-table-column width="60" label="性别" :align="'center'">
+          <template #default="scope">
+            <div v-if="scope.row.sex == '0'">男</div>
+            <div v-else-if="scope.row.sex == '1'">女</div>
+            <div v-else>未知</div>
+          </template>
+        </el-table-column>
+        <el-table-column width="100" label="操作" :align="'center'">
+          <template #default="scope">
+            <el-popconfirm
+              title="确定选择该维修工吗？"
+              @confirm="changeOrderStatus(scope.row.id)"
+            >
+              <template #reference>
+                <el-button type="warning">选择</el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+      </el-table>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from "vue";
+import { ref, reactive } from "vue";
 import { ElMessage, ElMessageBox, FormInstance } from "element-plus";
 import {
-  getAllUser,
-  deleteUserById,
-  deleteUserRealById,
-  updateOneUser,
-  getUserById,
-  addOneUser,
-} from "../../api/users";
+  getAllMaintenanceOrders,
+  getMaintenanceOrdersById,
+  getMaintenanceAdmin,
+  deleteMaintenanceOrdersById,
+  deleteMaintenanceOrdersRealById,
+  updateOneMaintenanceOrders,
+  addOneMaintenanceOrders,
+  updateMaintenanceNoFile,
+} from "../../api/orders";
 import {
   Delete,
-  Unlock,
-  Lock,
-  Edit,
+  Bicycle,
   Switch,
   Refresh,
   CircleCheckFilled,
@@ -394,26 +518,22 @@ import {
   Plus,
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
-import { rules } from "../../utils/rules";
-import TopMenu from "../../components/topMenu.vue";
+import { getAllWorkerNoPage } from "../../api/workers";
+import {
+  MaintenanceItem,
+  FittingItem,
+  MaintenanceWorkerItem,
+  VehicleInformationItem,
+} from "../../utils/items";
 
 // 展示数据的结构
 interface TableItem {
-  id: string | null;
-  nickName: string | null;
-  region: string | null;
-  status: string | null;
-  email: string | null;
+  name: string | null;
   tel: string | null;
-  sex: string | null;
-  avatar: string | null;
-  realName: string | null;
-  userType: string | null;
-  createBy: string | null;
-  createTime: string | null;
-  updateBy: string | null;
-  updateTime: string | null;
-  delFlag: number | null;
+  maintenance: MaintenanceItem | null;
+  fitting: FittingItem[] | null;
+  maintenanceWorkers: MaintenanceWorkerItem | null;
+  vehicleInformation: VehicleInformationItem | null;
 }
 
 // 查询条件
@@ -421,10 +541,9 @@ const query = reactive<any>({
   id: null,
   pageNum: 1,
   pageSize: 20,
-  region: null,
   delFlag: null,
-  userType: "3",
   status: null,
+  happenedAdress: null,
 });
 
 // 重置数据和页面
@@ -437,7 +556,7 @@ const tableData = ref<TableItem[]>([]);
 const pageTotal = ref(0);
 // 获取表格数据
 const getData = () => {
-  getAllUser(query).then((res) => {
+  getAllMaintenanceOrders(query).then((res) => {
     tableData.value = res.data.records;
     pageTotal.value = res.data.total || 0;
   });
@@ -449,16 +568,59 @@ getData();
 // 默认选中的菜单下标
 const activeIndex = ref("1");
 const handleSelect = (key: string, keyPath: string[]) => {
+  query.delFlag = 0;
   if (key === "1") {
     query.delFlag = null;
     query.status = null;
   } else if (key === "2") {
-    query.delFlag = 0;
     query.status = 0;
+    getAllMaintenanceOrders(query).then((res) => {
+      tableData.value = [];
+      query.pageNum = 1;
+      activeIndex.value = key;
+      for (let index = 0; index < res.data.records.length; index++) {
+        if (
+          res.data.records[index].maintenance.status == 0 &&
+          res.data.records[index].maintenance.workerId == null
+        )
+          tableData.value.push(res.data.records[index]);
+      }
+      pageTotal.value = tableData.value.length || 0;
+    });
+    return;
   } else if (key === "3") {
-    query.delFlag = 0;
-    query.status = 1;
+    query.status = 0;
+    getAllMaintenanceOrders(query).then((res) => {
+      tableData.value = [];
+      query.pageNum = 1;
+      activeIndex.value = key;
+      for (let index = 0; index < res.data.records.length; index++) {
+        if (
+          res.data.records[index].maintenance.status == 0 &&
+          res.data.records[index].maintenance.workerId != null
+        )
+          tableData.value.push(res.data.records[index]);
+      }
+      pageTotal.value = tableData.value.length || 0;
+    });
+    return;
   } else if (key === "4") {
+    query.status = 1;
+  } else if (key === "5") {
+    query.status = 7;
+  } else if (key === "6") {
+    query.status = 2;
+  } else if (key === "7") {
+    query.status = 8;
+  } else if (key === "8") {
+    query.status = 3;
+  } else if (key === "9") {
+    query.status = 4;
+  } else if (key === "10") {
+    query.status = 6;
+  } else if (key === "11") {
+    query.status = 5;
+  } else if (key === "12") {
     query.delFlag = 1;
     query.status = null;
   }
@@ -478,10 +640,10 @@ const handleSearch = () => {
   }
   query.pageNum = 1;
   activeIndex.value = "1";
-  getUserById(query.id).then((res) => {
-    if (res.data && res.data.userType == query.userType) {
+  getAllMaintenanceOrders({ id: query.id }).then((res) => {
+    if (res.data.records.length > 0) {
       ElMessage.success({ message: "查询成功", duration: 1000 });
-      tableData.value = [res.data];
+      tableData.value = res.data.records;
     } else {
       ElMessage.error({ message: "维修工单ID不存在", duration: 1000 });
       tableData.value = [];
@@ -504,14 +666,14 @@ const selectedBlockManagerIds = ref<any[]>([]);
 const handleSelectionChange = (val: TableItem[]) => {
   selectedBlockManagerIds.value = [];
   // 将当前选中的id添加到selectedBlockManagerIds中
-  val.forEach(({ id }) => {
-    selectedBlockManagerIds.value.push(id);
+  val.forEach(({ maintenance }) => {
+    selectedBlockManagerIds.value.push(maintenance?.id);
   });
 };
 
 // 调用后端逻辑删除api
 const deleteUser = (idList: any) => {
-  deleteUserById({ idList: idList })
+  deleteMaintenanceOrdersById({ idList: idList })
     .then((res: any) => {
       if (res.code == 200) {
         ElMessage.success({ message: res.msg, duration: 1000 });
@@ -528,7 +690,7 @@ const deleteUser = (idList: any) => {
 
 // 调用后端彻底删除api
 const deleteUserReal = (idList: any) => {
-  deleteUserRealById({ idList: idList })
+  deleteMaintenanceOrdersRealById({ idList: idList })
     .then((res: any) => {
       if (res.code == 200) {
         ElMessage.success({ message: res.msg, duration: 1000 });
@@ -607,64 +769,6 @@ const handleDeleteSelected = () => {
     .catch(() => {});
 };
 
-// 冻结维修工单
-const handleLockOne = (id: string) => {
-  // 二次确认冻结
-  ElMessageBox.confirm(`确定要冻结维修工单${id}吗？`, "提示", {
-    type: "warning",
-  })
-    .then(() => {
-      updateOneUser({ id: id, status: 1 })
-        .then((res: any) => {
-          if (res.code == 200) {
-            ElMessage.success({
-              message: "冻结维修工单成功",
-              duration: 1000,
-            });
-            setTimeout(() => {
-              getData();
-            }, 1000);
-          }
-        })
-        .catch(() => {
-          ElMessage.error({
-            message: "服务器异常，请稍后再试",
-            duration: 1000,
-          });
-        });
-    })
-    .catch(() => {});
-};
-
-// 解冻维修工单
-const handleUnlockOne = (id: string) => {
-  // 二次确认解冻
-  ElMessageBox.confirm(`确定要解冻维修工单${id}吗？`, "提示", {
-    type: "warning",
-  })
-    .then(() => {
-      updateOneUser({ id: id, status: 0 })
-        .then((res: any) => {
-          if (res.code == 200) {
-            ElMessage.success({
-              message: "解冻维修工单成功",
-              duration: 1000,
-            });
-            setTimeout(() => {
-              getData();
-            }, 1000);
-          }
-        })
-        .catch(() => {
-          ElMessage.error({
-            message: "服务器异常，请稍后再试",
-            duration: 1000,
-          });
-        });
-    })
-    .catch(() => {});
-};
-
 // 还原维修工单为未删除状态
 const handleRestoreOne = (id: string) => {
   // 二次确认解冻
@@ -672,7 +776,9 @@ const handleRestoreOne = (id: string) => {
     type: "warning",
   })
     .then(() => {
-      updateOneUser({ id: id, delFlag: 0 })
+      updateOneMaintenanceOrders({
+        maintenanceUpdateDTO: JSON.stringify({ id: id, delFlag: 0 }),
+      })
         .then((res: any) => {
           if (res.code == 200) {
             ElMessage.success({ message: res.msg, duration: 1000 });
@@ -697,21 +803,6 @@ const editVisible = ref(false);
 // 表格新增维修工单时弹窗和保存
 const addVisible = ref(false);
 
-// 编辑和新增表格的数据
-var form = reactive<any>({
-  id: null,
-  nickName: null,
-  password: null,
-  region: null,
-  oldRegion: null,
-  email: null,
-  tel: null,
-  sex: null,
-  avatar: null,
-  realName: null,
-  userType: null,
-});
-
 // 校验规则
 const ruleFormRef = ref<FormInstance>();
 
@@ -721,105 +812,114 @@ const resetForm = (formEl: FormInstance | undefined) => {
   formEl.resetFields();
 };
 
-// 控制地址选择器后的CircleCloseFilled图标是否展示，false-不展示，true-展示
-const flag = ref(false);
-// 用于刷新地址选择器组件，true-展示组件（重置组件），false-不展示组件（销毁组件）
-const isShow = ref(true);
-
-// 新增维修工单
-const handleAdd = () => {
-  form.id = null;
-  form.nickName = null;
-  form.email = null;
-  form.password = null;
-  form.region = null;
-  form.oldRegion = null;
-  form.tel = null;
-  form.sex = "0";
-  form.userType = "3";
-  form.avatar = null;
-  form.realName = null;
-  flag.value = false;
-  isShow.value = false;
-  setTimeout(() => {
-    isShow.value = true;
-    addVisible.value = true;
-  }, 100);
-};
-
-// 提交新增的维修工单信息
-const addUser = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
-  await formEl.validate((valid, fields) => {
-    if (valid && form.region) {
-      form.email = form.email ? form.email : null;
-      addOneUser(form).then((res: any) => {
-        if (res.code == 200) {
-          ElMessage.success({ message: "新增成功", duration: 500 });
-          addVisible.value = false;
-          setTimeout(() => {
-            location.reload();
-          }, 500);
-        }
-      });
-    } else if (valid) {
-      flag.value = true;
-    }
-  });
-};
-
-// 编辑维修工单
-const handleEdit = (row: any) => {
-  form.oldRegion = row.region;
-  form.region = null;
-  form.id = row.id;
-  form.nickName = row.nickName;
-  form.email = row.email;
-  form.userType = null;
-  form.tel = row.tel;
-  form.sex = row.sex;
-  form.avatar = row.avatar;
-  form.realName = row.realName;
-  flag.value = false;
-  isShow.value = false;
-  setTimeout(() => {
-    isShow.value = true;
-    editVisible.value = true;
-  }, 100);
-};
-
-// 记录选中的区域并拼接
-function regionChange(data: any) {
-  if (!data.province || !data.province.value) {
-    form.region = null;
-    flag.value = false;
-  } else if (data.area && data.area.value) {
-    form.region = data.province.value + data.city.value + data.area.value;
-    flag.value = false;
-  } else {
-    form.region = null;
-    flag.value = true;
+// 展示详细的车辆信息
+const carVisible = ref(false);
+const carInfo = ref<VehicleInformationItem>({
+  id: null,
+  models: null,
+  licensePlate: null,
+  vehicleIdNumber: null,
+  brand: null,
+  color: null,
+  fuelType: null,
+  year: null,
+});
+const showVehicleInfo = (vehicleInformation: VehicleInformationItem) => {
+  carInfo.value = vehicleInformation;
+  if (vehicleInformation.fuelType == "0") {
+    carInfo.value.fuelType = "92汽油";
+  } else if (vehicleInformation.fuelType == "1") {
+    carInfo.value.fuelType = "95汽油";
+  } else if (vehicleInformation.fuelType == "2") {
+    carInfo.value.fuelType = "柴油";
+  } else if (vehicleInformation.fuelType == "3") {
+    carInfo.value.fuelType = "新能源";
   }
-}
+  carVisible.value = true;
+};
+// 展示详细的维修工信息
+const workerVisible = ref(false);
+const workerInfo = ref<MaintenanceWorkerItem>({
+  id: null,
+  realName: null,
+  sex: null,
+  avatar: null,
+  level: null,
+});
+const showWorkerVisibleInfo = (workerInformation: MaintenanceWorkerItem) => {
+  workerInfo.value = workerInformation;
+  if (workerInformation.level == "0") {
+    workerInfo.value.level = "初级";
+  } else if (workerInformation.level == "1") {
+    workerInfo.value.level = "中级";
+  } else if (workerInformation.level == "2") {
+    workerInfo.value.level = "高级";
+  }
+  if (workerInformation.sex == "0") {
+    workerInfo.value.sex = "男";
+  } else if (workerInformation.sex == "1") {
+    workerInfo.value.sex = "女";
+  } else if (workerInformation.sex == "2") {
+    workerInfo.value.sex = "未知";
+  }
+  workerVisible.value = true;
+};
+// 展示详细的维修工单信息
+const commentAndFeesVisible = ref(false);
+const commentAndFeesInfo = ref<MaintenanceItem>({
+  id: null,
+  vehicle: null,
+  image: null,
+  text: null,
+  happendAddress: null,
+  towingFees: null,
+  maintenanceFees: null,
+  fittingFees: null,
+  workerId: null,
+  shopName: null,
+  shopAddress: null,
+  shopTel: null,
+  status: null,
+  comment: null,
+  commentStar: null,
+  createBy: null,
+  createTime: null,
+  updateBy: null,
+  updateTime: null,
+  delFlag: null,
+});
+const showCommentAndFees = (maintenance: MaintenanceItem) => {
+  commentAndFeesInfo.value = maintenance;
+  commentAndFeesVisible.value = true;
+};
 
-// 提交修改后的维修工单信息
-const saveEdit = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
-  await formEl.validate((valid, fields) => {
-    if (valid && !flag.value) {
-      form.email = form.email ? form.email : null;
-      form.region = form.region ? form.region : null;
-      updateOneUser(form).then((res: any) => {
-        if (res.code == 200) {
-          ElMessage.success({ message: "修改成功", duration: 1000 });
-          editVisible.value = false;
-          getData();
-        }
-      });
-    } else {
-      ElMessage.error("数据格式不规范");
+// 派单处理相关
+const chooseWorkerVisible = ref(false);
+const workerListToChoose = ref<any>({
+  workerList: null,
+  id: null,
+});
+const handleDispatchOrder = (maintenanceOrderId: any) => {
+  getAllWorkerNoPage({ status: "1", delFlag: 0 }).then((res) => {
+    workerListToChoose.value.workerList = res.data;
+    workerListToChoose.value.id = maintenanceOrderId;
+    chooseWorkerVisible.value = true;
+  });
+};
+const changeOrderStatus = (workerId: any) => {
+  console.log(workerId, workerListToChoose.value.id);
+  updateMaintenanceNoFile({
+    id: workerListToChoose.value.id,
+    workerId: workerId,
+  }).then((res: any) => {
+    if (res.code == 200) {
+      ElMessage.success("派单成功，等待维修工接单");
+      setTimeout(() => {
+        getData();
+      }, 1000);
     }
   });
+  chooseWorkerVisible.value = false;
 };
 </script>
 
