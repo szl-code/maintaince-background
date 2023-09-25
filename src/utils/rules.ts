@@ -34,4 +34,10 @@ export const rules = ref<FormRules>({
             trigger: "blur",
         },
     ],
+    name: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    model: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    num: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    unitPrice: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    shop: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    description: [{ required: true, message: "该字段不能为空", trigger: "blur" }]
 });
