@@ -148,9 +148,9 @@ export function deleteUpkeepOrdersRealById(params: any) {
 export function updateOneUpkeepOrders(data: any) {
     return request({
         url: '/upkeep/update',
-        method: 'post',
+        method: 'put',
         headers: {
-            'Content-Type': CONTENT_TYPE.fileData
+            'Content-Type': CONTENT_TYPE.jsonData
         },
         data,
     })

@@ -76,13 +76,13 @@ export function addOneWorker(data: any) {
     })
 }
 
-// 维修工及其绑定的用户
+// 获取维修工及其绑定的用户信息
 export function getWorkerWithUser(data: any) {
     return request({
-        url: '/user/adminSelectWorker',
+        url: '/maintenanceWorkers/workerList',
         method: 'post',
         headers: {
-            'Content-Type': CONTENT_TYPE.formData
+            'Content-Type': CONTENT_TYPE.jsonData
         },
         data,
     })

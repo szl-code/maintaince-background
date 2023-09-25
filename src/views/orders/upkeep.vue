@@ -419,7 +419,7 @@
       </template>
     </el-dialog>
     <!-- 派单选择维修工弹出框 -->
-    <el-dialog title="选择维修工" v-model="chooseWorkerVisible" width="80%">
+    <el-dialog title="选择维修工" v-model="chooseWorkerVisible" width="50%">
       <el-table
         height="500"
         :data="workerListToChoose.workerList"
@@ -800,14 +800,12 @@ const handleDeleteSelected = () => {
 
 // 还原保养工单为未删除状态
 const handleRestoreOne = (id: string) => {
-  // 二次确认解冻
+  // 二次确认还原
   ElMessageBox.confirm(`确定将保养工单${id}移出回收站吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
-      updateOneUpkeepOrders({
-        upKeepUpdateDTO: JSON.stringify({ id: id, delFlag: 0 }),
-      })
+      updateOneUpkeepOrders({ id: id, delFlag: 0 })
         .then((res: any) => {
           if (res.code == 200) {
             ElMessage.success({ message: res.msg, duration: 1000 });
@@ -935,17 +933,46 @@ const handleDispatchOrder = (maintenanceOrderId: any) => {
   });
 };
 const changeOrderStatus = (workerId: any) => {
-  console.log(workerId, workerListToChoose.value.id);
   updateOneUpkeepOrders({
-    repairShop: JSON.stringify({
-      id: workerListToChoose.value.id,
-      workerId: workerId,
-    }),
+    id: workerListToChoose.value.id,
+    workerId: workerId,
   }).then((res: any) => {
     if (res.code == 200) {
       ElMessage.success("派单成功，等待维修工接单");
       setTimeout(() => {
-        getData();
+        if (activeIndex.value === "2") {
+          query.status = 0;
+          getAllUpkeepOrders(query).then((res) => {
+            tableData.value = [];
+            query.pageNum = 1;
+            for (let index = 0; index < res.data.records.length; index++) {
+              if (
+                res.data.records[index].maintenance.status == 0 &&
+                res.data.records[index].maintenance.workerId == null
+              ) {
+                tableData.value.push(res.data.records[index]);
+              }
+            }
+            pageTotal.value = tableData.value.length || 0;
+          });
+        } else if (activeIndex.value === "3") {
+          query.status = 0;
+          getAllUpkeepOrders(query).then((res) => {
+            tableData.value = [];
+            query.pageNum = 1;
+            for (let index = 0; index < res.data.records.length; index++) {
+              if (
+                res.data.records[index].maintenance.status == 0 &&
+                res.data.records[index].maintenance.workerId != null
+              ) {
+                tableData.value.push(res.data.records[index]);
+              }
+            }
+            pageTotal.value = tableData.value.length || 0;
+          });
+        } else {
+          getData();
+        }
       }, 1000);
     }
   });

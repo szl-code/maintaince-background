@@ -51,7 +51,7 @@ export interface VehicleInformationItem {
     year: string | null;
 }
 // 维修工管理使用，维修工绑定的用户部分信息
-export interface user {
+export interface User {
     id: string | null;
     nickName: string | null;
     region: string | null;
@@ -59,7 +59,7 @@ export interface user {
     tel: string | null;
 }
 // 维修工管理使用，维修工信息
-export interface maintenanceWorkers {
+export interface MaintenanceWorkers {
     id: string | null;
     status: string | null;
     idCard: string | null;
