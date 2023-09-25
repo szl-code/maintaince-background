@@ -10,6 +10,17 @@ export function getAllWorker(data: any) {
         data
     })
 }
+// 条件查询维修工信息（不分页）
+export function getAllWorkerNoPage(data: any) {
+    return request({
+        url: '/maintenanceWorkers/selectAll',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
 // 根据id逻辑查询维修工
 export function getWorkerById(data: any) {
     return request({
@@ -65,4 +76,14 @@ export function addOneWorker(data: any) {
     })
 }
 
-
+// 维修工及其绑定的用户
+export function getWorkerWithUser(data: any) {
+    return request({
+        url: '/user/adminSelectWorker',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.formData
+        },
+        data,
+    })
+}
