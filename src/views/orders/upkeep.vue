@@ -156,17 +156,18 @@
             >
           </template>
         </el-table-column>
-        <el-table-column width="120" label="保养工信息" :align="'center'">
+        <el-table-column width="120" label="维修工信息" :align="'center'">
           <template #default="scope">
             <el-button
+              v-if="scope.row.upKeep"
               type="success"
               text
-              @click="showWorkerVisibleInfo(scope.row.maintenanceWorkers)"
+              @click="showWorkerVisibleInfo(scope.row.upKeep)"
               >查看详情</el-button
             >
           </template>
         </el-table-column>
-        <el-table-column width="140" label="保养厂名称" :align="'center'">
+        <el-table-column width="140" label="维修厂名称" :align="'center'">
           <template #default="scope">
             <span
               style="
@@ -178,7 +179,7 @@
             >
           </template>
         </el-table-column>
-        <el-table-column width="140" label="保养厂地址" :align="'center'">
+        <el-table-column width="140" label="维修厂地址" :align="'center'">
           <template #default="scope">
             <span
               style="
@@ -192,7 +193,7 @@
         </el-table-column>
         <el-table-column
           width="140"
-          label="保养厂电话"
+          label="维修厂电话"
           prop="upKeep.shopTel"
           :align="'center'"
         >
@@ -359,10 +360,10 @@
         </span>
       </template>
     </el-dialog>
-    <!-- 保养工信息弹出框 -->
+    <!-- 维修工信息弹出框 -->
     <el-dialog title="车辆信息" v-model="workerVisible" width="40%">
       <el-form label-width="90px" :model="workerInfo">
-        <el-form-item label="保养工ID">
+        <el-form-item label="维修工ID">
           <el-input readonly v-model="workerInfo.id"></el-input>
         </el-form-item>
         <el-form-item label="姓名">
@@ -417,8 +418,8 @@
         </span>
       </template>
     </el-dialog>
-    <!-- 派单选择保养工弹出框 -->
-    <el-dialog title="选择保养工" v-model="chooseWorkerVisible" width="80%">
+    <!-- 派单选择维修工弹出框 -->
+    <el-dialog title="选择维修工" v-model="chooseWorkerVisible" width="80%">
       <el-table
         height="500"
         :data="workerListToChoose.workerList"
@@ -688,19 +689,19 @@ const handlePageChange = (val: number) => {
 };
 
 // 保存被选中的保养工单的id
-const selectedBlockManagerIds = ref<any[]>([]);
+const selectedUpkeepOrderIds = ref<any[]>([]);
 
 // 多选操作变化时执行的方法
 const handleSelectionChange = (val: TableItem[]) => {
-  selectedBlockManagerIds.value = [];
+  selectedUpkeepOrderIds.value = [];
   // 将当前选中的id添加到selectedBlockManagerIds中
   val.forEach(({ upKeep }) => {
-    selectedBlockManagerIds.value.push(upKeep?.id);
+    selectedUpkeepOrderIds.value.push(upKeep?.id);
   });
 };
 
 // 调用后端逻辑删除api
-const deleteUser = (idList: any) => {
+const deleteUpkeepOrder = (idList: any) => {
   deleteUpkeepOrdersById({ idList: idList })
     .then((res: any) => {
       if (res.code == 200) {
@@ -717,7 +718,7 @@ const deleteUser = (idList: any) => {
 };
 
 // 调用后端彻底删除api
-const deleteUserReal = (idList: any) => {
+const deleteUpkeepOrderReal = (idList: any) => {
   deleteUpkeepOrdersRealById({ idList: idList })
     .then((res: any) => {
       if (res.code == 200) {
@@ -744,14 +745,14 @@ const handleDeleteOneReal = (id: string) => {
     }
   )
     .then(() => {
-      deleteUserReal(id);
+      deleteUpkeepOrderReal(id);
     })
     .catch(() => {});
 };
 
 // 彻底删除多个保养工单操作
 const handleDeleteSelectedReal = () => {
-  if (selectedBlockManagerIds.value.length <= 0) {
+  if (selectedUpkeepOrderIds.value.length <= 0) {
     ElMessage.error("请选择要彻底删除的保养工单");
     return;
   }
@@ -764,7 +765,7 @@ const handleDeleteSelectedReal = () => {
     }
   )
     .then(() => {
-      deleteUserReal(selectedBlockManagerIds.value);
+      deleteUpkeepOrderReal(selectedUpkeepOrderIds.value);
     })
     .catch(() => {});
 };
@@ -776,14 +777,14 @@ const handleDeleteOne = (id: string) => {
     type: "warning",
   })
     .then(() => {
-      deleteUser(id);
+      deleteUpkeepOrder(id);
     })
     .catch(() => {});
 };
 
 // 逻辑删除多个保养工单操作
 const handleDeleteSelected = () => {
-  if (selectedBlockManagerIds.value.length <= 0) {
+  if (selectedUpkeepOrderIds.value.length <= 0) {
     ElMessage.error("请选择要删除的保养工单");
     return;
   }
@@ -792,7 +793,7 @@ const handleDeleteSelected = () => {
     type: "warning",
   })
     .then(() => {
-      deleteUser(selectedBlockManagerIds.value);
+      deleteUpkeepOrder(selectedUpkeepOrderIds.value);
     })
     .catch(() => {});
 };
