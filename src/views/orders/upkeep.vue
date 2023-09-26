@@ -89,7 +89,7 @@
           <template #default="scope">
             <el-tag
               v-if="
-                scope.row.upKeep.status === 0 &&
+                scope.row.upKeep.status === 9 &&
                 scope.row.upKeep.workerId == null
               "
               type="danger"
@@ -97,7 +97,7 @@
             >
             <el-tag
               v-if="
-                scope.row.upKeep.status === 0 &&
+                scope.row.upKeep.status === 9 &&
                 scope.row.upKeep.workerId != null
               "
               type="danger"
@@ -115,7 +115,7 @@
             ><el-tag v-if="scope.row.upKeep.status === 8">待支付服务费用</el-tag
             ><el-tag
               v-if="
-                ![0, 1, 2, 3, 4, 5, 6, 7, 8].includes(scope.row.upKeep.status)
+                ![9, 1, 2, 3, 4, 5, 6, 7, 8].includes(scope.row.upKeep.status)
               "
               type="warning"
               >错误的状态</el-tag
@@ -261,7 +261,7 @@
             <div style="display: flex; justify-content: center">
               <div
                 v-if="
-                  scope.row.upKeep.status == 0 &&
+                  scope.row.upKeep.status == 9 &&
                   scope.row.upKeep.delFlag == 0 &&
                   scope.row.upKeep.workerId == null
                 "
@@ -601,7 +601,7 @@ const handleSelect = (key: string, keyPath: string[]) => {
     query.delFlag = null;
     query.status = null;
   } else if (key === "2") {
-    query.status = 0;
+    query.status = 9;
     activeIndex.value = key;
     getAllUpkeepOrders(query).then((res) => {
       tableData.value = [];
@@ -609,7 +609,7 @@ const handleSelect = (key: string, keyPath: string[]) => {
       activeIndex.value = key;
       for (let index = 0; index < res.data.records.length; index++) {
         if (
-          res.data.records[index].upKeep.status == 0 &&
+          res.data.records[index].upKeep.status == 9 &&
           res.data.records[index].upKeep.workerId == null
         )
           tableData.value.push(res.data.records[index]);
@@ -618,14 +618,14 @@ const handleSelect = (key: string, keyPath: string[]) => {
     });
     return;
   } else if (key === "3") {
-    query.status = 0;
+    query.status = 9;
     getAllUpkeepOrders(query).then((res) => {
       tableData.value = [];
       query.pageNum = 1;
       activeIndex.value = key;
       for (let index = 0; index < res.data.records.length; index++) {
         if (
-          res.data.records[index].upKeep.status == 0 &&
+          res.data.records[index].upKeep.status == 9 &&
           res.data.records[index].upKeep.workerId != null
         )
           tableData.value.push(res.data.records[index]);
@@ -941,13 +941,13 @@ const changeOrderStatus = (workerId: any) => {
       ElMessage.success("派单成功，等待维修工接单");
       setTimeout(() => {
         if (activeIndex.value === "2") {
-          query.status = 0;
+          query.status = 9;
           getAllUpkeepOrders(query).then((res) => {
             tableData.value = [];
             query.pageNum = 1;
             for (let index = 0; index < res.data.records.length; index++) {
               if (
-                res.data.records[index].maintenance.status == 0 &&
+                res.data.records[index].maintenance.status == 9 &&
                 res.data.records[index].maintenance.workerId == null
               ) {
                 tableData.value.push(res.data.records[index]);
@@ -956,13 +956,13 @@ const changeOrderStatus = (workerId: any) => {
             pageTotal.value = tableData.value.length || 0;
           });
         } else if (activeIndex.value === "3") {
-          query.status = 0;
+          query.status = 9;
           getAllUpkeepOrders(query).then((res) => {
             tableData.value = [];
             query.pageNum = 1;
             for (let index = 0; index < res.data.records.length; index++) {
               if (
-                res.data.records[index].maintenance.status == 0 &&
+                res.data.records[index].maintenance.status == 9 &&
                 res.data.records[index].maintenance.workerId != null
               ) {
                 tableData.value.push(res.data.records[index]);
