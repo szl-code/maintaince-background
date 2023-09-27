@@ -68,7 +68,7 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
               "
-              >{{ scope.row.maintenanceWorkers.realName }}</span
+              >{{ scope.row.maintenanceWorkers?.realName }}</span
             ></template
           ></el-table-column
         >
@@ -142,9 +142,9 @@
           <template #default="scope">
             <el-image
               class="table-td-thumb"
-              :src="scope.row.maintenanceWorkers.avatar"
+              :src="scope.row.maintenanceWorkers?.avatar"
               :z-index="10"
-              :preview-src-list="[scope.row.maintenanceWorkers.avatar]"
+              :preview-src-list="[scope.row.maintenanceWorkers?.avatar]"
               preview-teleported
             >
             </el-image>
@@ -154,9 +154,9 @@
           <template #default="scope">
             <el-image
               class="table-td-thumb"
-              :src="scope.row.maintenanceWorkers.certificate"
+              :src="scope.row.maintenanceWorkers?.certificate"
               :z-index="10"
-              :preview-src-list="[scope.row.maintenanceWorkers.certificate]"
+              :preview-src-list="[scope.row.maintenanceWorkers?.certificate]"
               preview-teleported
             >
             </el-image>
@@ -164,7 +164,7 @@
         </el-table-column>
         <el-table-column width="100" label="保证金" :align="'center'">
           <template #default="scope">
-            <div>￥{{ scope.row.maintenanceWorkers.deposit }}</div>
+            <div>￥{{ scope.row.maintenanceWorkers?.deposit }}</div>
           </template>
         </el-table-column>
         <el-table-column width="60" label="星级评分" :align="'center'">
@@ -177,7 +177,7 @@
               "
             >
               <el-icon color="#ff9900" :size="20"><StarFilled /></el-icon>
-              <div>{{ scope.row.maintenanceWorkers.commentStar }}</div>
+              <div>{{ scope.row.maintenanceWorkers?.commentStar }}</div>
             </div>
           </template>
         </el-table-column>
@@ -202,18 +202,18 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
               "
-              >{{ scope.row.user.nickName }}</span
+              >{{ scope.row.user?.nickName }}</span
             ></template
           ></el-table-column
         >
         <el-table-column width="160" :align="'center'" label="创建时间">
           <template #default="scope">
-            {{ timeFormate(scope.row.maintenanceWorkers.createTime) }}
+            {{ timeFormate(scope.row.maintenanceWorkers?.createTime) }}
           </template>
         </el-table-column>
         <el-table-column width="160" :align="'center'" label="更新时间">
           <template #default="scope">
-            {{ timeFormate(scope.row.maintenanceWorkers.updateTime) }}
+            {{ timeFormate(scope.row.maintenanceWorkers?.updateTime) }}
           </template>
         </el-table-column>
         <el-table-column width="90" label="是否删除" :align="'center'">
