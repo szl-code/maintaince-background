@@ -13,8 +13,10 @@ export const CONTENT_TYPE = {
  */
 export const request = axios.create({
   // api的 base_url
-  baseURL: 'http://localhost:13000',
-  // 发生 cookies 当是跨域请求时 cross-domain requests
+  // baseURL: 'http://localhost:13000',
+    baseURL: 'http://47.113.178.219:13000',
+
+    // 发生 cookies 当是跨域请求时 cross-domain requests
   withCredentials: true,
   // 请求超时时间
   timeout: 60000
