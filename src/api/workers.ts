@@ -1,5 +1,5 @@
 import { request, CONTENT_TYPE } from '../axios/request'
-// 分页条件查询维修工信息
+// 分页条件查询工程师信息
 export function getAllWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/selectPage',
@@ -10,7 +10,7 @@ export function getAllWorker(data: any) {
         data
     })
 }
-// 条件查询维修工信息（不分页）
+// 条件查询工程师信息（不分页）
 export function getAllWorkerNoPage(data: any) {
     return request({
         url: '/maintenanceWorkers/selectAll',
@@ -21,7 +21,7 @@ export function getAllWorkerNoPage(data: any) {
         data
     })
 }
-// 根据id逻辑查询维修工
+// 根据id逻辑查询工程师
 export function getWorkerById(data: any) {
     return request({
         url: `/maintenanceWorkers/selectOne/${data}`,
@@ -31,7 +31,7 @@ export function getWorkerById(data: any) {
         },
     })
 }
-// 根据id逻辑删除维修工
+// 根据id逻辑删除工程师
 export function deleteWorkerById(params: any) {
     return request({
         url: '/maintenanceWorkers/deleteLogic',
@@ -42,7 +42,7 @@ export function deleteWorkerById(params: any) {
         params,
     })
 }
-// 根据id物理删除维修工
+// 根据id物理删除工程师
 export function deleteWorkerRealById(params: any) {
     return request({
         url: '/maintenanceWorkers/delete',
@@ -53,7 +53,7 @@ export function deleteWorkerRealById(params: any) {
         params,
     })
 }
-// 修改维修工信息
+// 修改工程师信息
 export function updateOneWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/update',
@@ -64,7 +64,7 @@ export function updateOneWorker(data: any) {
         data,
     })
 }
-// 添加维修工
+// 添加工程师
 export function addOneWorker(data: any) {
     return request({
         url: '/maintenanceWorkers/insert',
@@ -76,7 +76,7 @@ export function addOneWorker(data: any) {
     })
 }
 
-// 获取维修工及其绑定的用户信息
+// 获取工程师及其绑定的用户信息
 export function getWorkerWithUser(data: any) {
     return request({
         url: '/maintenanceWorkers/workerList',
