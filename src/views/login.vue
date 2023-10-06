@@ -85,7 +85,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
             localStorage.setItem("ms_username", param.username);
             localStorage.setItem("ms_role", res.data.role);
             const keys = ref<any>();
-            if (res.data.role == 3) {
+            if (res.data.role == "4") {
               keys.value = permiss.defaultList["block_admin"];
             } else {
               keys.value = permiss.defaultList["super_admin"];
