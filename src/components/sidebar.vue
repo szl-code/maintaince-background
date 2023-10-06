@@ -68,78 +68,85 @@ const items = [
       {
         index: "/commonUser",
         title: "普通用户",
-        permiss: "2",
-      },
-      {
-        index: "/worker",
-        title: "维修工",
-        permiss: "2",
+        permiss: "3",
       },
       {
         index: "/blockManager",
         title: "区域管理员",
-        permiss: "2",
+        permiss: "6",
       },
     ],
+  },
+  {
+    icon: "Brush",
+    index: "/manageWorker",
+    title: "工程师管理",
+    permiss: "4",
+  },
+  {
+    icon: "Timer",
+    index: "/workerVerify",
+    title: "工程师审核",
+    permiss: "5",
   },
   {
     icon: "Document",
     index: "2",
     title: "工单管理",
-    permiss: "3",
+    permiss: "7",
     subs: [
       {
         index: "/maintenance",
         title: "维修工单",
-        permiss: "3",
+        permiss: "8",
       },
       {
         index: "/upkeep",
         title: "保养工单",
-        permiss: "3",
+        permiss: "9",
       },
     ],
   },
   {
     icon: "Edit",
-    index: "3",
+    index: "/account",
     title: "账目相关",
-    permiss: "4",
-    subs: [
-      {
-        index: "/view1",
-        title: "view1",
-        permiss: "4",
-      },
-      {
-        index: "/view2",
-        title: "view2",
-        permiss: "4",
-      },
-      {
-        index: "/view3",
-        title: "view3",
-        permiss: "4",
-      },
-    ],
+    permiss: "10",
   },
   {
     icon: "Cpu",
-    index: "/fittings-management",
-    title: "配件管理",
-    permiss: "5",
+    index: "3",
+    title: "配件相关",
+    permiss: "11",
+    subs: [
+      {
+        index: "/fittings-management",
+        title: "配件管理",
+        permiss: "14",
+      },
+      {
+        index: "/brands-management",
+        title: "品牌管理",
+        permiss: "14",
+      },
+      {
+        index: "/types-management",
+        title: "分类管理",
+        permiss: "15",
+      },
+    ],
   },
   {
     icon: "Location",
     index: "/repair-shop",
     title: "维修厂管理",
-    permiss: "6",
+    permiss: "12",
   },
   {
     icon: "Warning",
     index: "/permission",
     title: "权限管理",
-    permiss: "7",
+    permiss: "13",
   },
 ];
 
