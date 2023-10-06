@@ -28,23 +28,21 @@
         <el-menu-item index="3">待接单</el-menu-item>
         <el-menu-item index="4">已接单</el-menu-item>
         <el-menu-item index="5">待支付配件费用</el-menu-item>
-        <el-menu-item index="6">已支付配件费用</el-menu-item>
+        <el-menu-item index="6">维修中</el-menu-item>
         <el-menu-item index="7">待支付服务费用</el-menu-item>
-        <el-menu-item index="8">已支付服务费用</el-menu-item>
+        <el-menu-item index="8">未评价</el-menu-item>
         <el-menu-item index="9">已完成</el-menu-item>
-        <el-menu-item index="10">未评价</el-menu-item>
-        <el-menu-item index="11">已评价</el-menu-item>
-        <el-menu-item index="12">回收站</el-menu-item>
+        <el-menu-item index="10">回收站</el-menu-item>
       </el-menu>
       <el-button
-        v-if="['9', '10', '11'].includes(activeIndex)"
+        v-if="['8', '9'].includes(activeIndex)"
         style="margin-bottom: 10px"
         type="primary"
         @click="handleDeleteSelected"
         >批量删除</el-button
       >
       <el-button
-        v-if="activeIndex == '11'"
+        v-if="activeIndex == '10'"
         style="margin-bottom: 10px"
         type="primary"
         @click="handleDeleteSelectedReal"
@@ -89,7 +87,7 @@
           <template #default="scope">
             <el-tag
               v-if="
-                scope.row.upKeep.status === 9 &&
+                scope.row.upKeep.status === 1 &&
                 scope.row.upKeep.workerId == null
               "
               type="danger"
@@ -97,26 +95,21 @@
             >
             <el-tag
               v-if="
-                scope.row.upKeep.status === 9 &&
+                scope.row.upKeep.status === 1 &&
                 scope.row.upKeep.workerId != null
               "
               type="danger"
               >待接单</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 1">已接单</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 2">已支付配件费用</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 3">已支付服务费用</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 4" type="success"
-              >已完成</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 5" type="success"
-              >已评价</el-tag
+            ><el-tag v-if="scope.row.upKeep.status === 2">已接单</el-tag
+            ><el-tag v-if="scope.row.upKeep.status === 3">待支付配件费用</el-tag
+            ><el-tag v-if="scope.row.upKeep.status === 4">维修中</el-tag
+            ><el-tag v-if="scope.row.upKeep.status === 5">待支付服务费用</el-tag
             ><el-tag v-if="scope.row.upKeep.status === 6" type="success"
               >未评价</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 7">待支付配件费用</el-tag
-            ><el-tag v-if="scope.row.upKeep.status === 8">待支付服务费用</el-tag
+            ><el-tag v-if="scope.row.upKeep.status === 7" type="success"
+              >已完成</el-tag
             ><el-tag
-              v-if="
-                ![9, 1, 2, 3, 4, 5, 6, 7, 8].includes(scope.row.upKeep.status)
-              "
+              v-if="![1, 2, 3, 4, 5, 6, 7].includes(scope.row.upKeep.status)"
               type="warning"
               >错误的状态</el-tag
             >
@@ -156,7 +149,7 @@
             >
           </template>
         </el-table-column>
-        <el-table-column width="120" label="维修工信息" :align="'center'">
+        <el-table-column width="120" label="工程师信息" :align="'center'">
           <template #default="scope">
             <el-button
               v-if="scope.row.upKeep"
@@ -261,7 +254,7 @@
             <div style="display: flex; justify-content: center">
               <div
                 v-if="
-                  scope.row.upKeep.status == 9 &&
+                  scope.row.upKeep.status == 1 &&
                   scope.row.upKeep.delFlag == 0 &&
                   scope.row.upKeep.workerId == null
                 "
@@ -270,14 +263,14 @@
                   text
                   :icon="Bicycle"
                   style="color: rgb(231, 154, 0)"
-                  @click="handleDispatchOrder(scope.row.upKeep.id)"
+                  @click="handleDispatchOrder(scope.row.upKeep)"
                 >
                   派单
                 </el-button>
               </div>
               <div
                 v-if="
-                  [4, 5, 6].includes(scope.row.upKeep.status) &&
+                  [6, 7].includes(scope.row.upKeep.status) &&
                   scope.row.upKeep.delFlag == 0
                 "
               >
@@ -360,10 +353,10 @@
         </span>
       </template>
     </el-dialog>
-    <!-- 维修工信息弹出框 -->
+    <!-- 工程师信息弹出框 -->
     <el-dialog title="车辆信息" v-model="workerVisible" width="40%">
       <el-form label-width="90px" :model="workerInfo">
-        <el-form-item label="维修工ID">
+        <el-form-item label="工程师ID">
           <el-input readonly v-model="workerInfo.id"></el-input>
         </el-form-item>
         <el-form-item label="姓名">
@@ -418,8 +411,8 @@
         </span>
       </template>
     </el-dialog>
-    <!-- 派单选择维修工弹出框 -->
-    <el-dialog title="选择维修工" v-model="chooseWorkerVisible" width="50%">
+    <!-- 派单选择工程师弹出框 -->
+    <el-dialog title="选择工程师" v-model="chooseWorkerVisible" width="50%">
       <el-table
         height="500"
         :data="workerListToChoose.workerList"
@@ -428,7 +421,7 @@
       >
         <el-table-column
           prop="id"
-          label="维修工ID"
+          label="工程师ID"
           width="180"
           :align="'center'"
         />
@@ -462,7 +455,7 @@
         <el-table-column width="100" label="操作" :align="'center'">
           <template #default="scope">
             <el-popconfirm
-              title="确定选择该维修工吗？"
+              title="确定选择该工程师吗？"
               @confirm="changeOrderStatus(scope.row.id)"
             >
               <template #reference>
@@ -481,12 +474,9 @@ import { ref, reactive } from "vue";
 import { ElMessage, ElMessageBox, FormInstance } from "element-plus";
 import {
   getAllUpkeepOrders,
-  getUpkeepOrdersById,
-  getUpkeepAdmin,
   deleteUpkeepOrdersById,
   deleteUpkeepOrdersRealById,
   updateOneUpkeepOrders,
-  addOneUpkeepOrders,
 } from "../../api/orders";
 import {
   Delete,
@@ -500,7 +490,8 @@ import {
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
 import { rules } from "../../utils/rules";
-import { getAllWorkerNoPage } from "../../api/workers";
+import { getAllWorkerNoPage, getWorkerWithUser } from "../../api/workers";
+import { userInformation } from "../../api/users";
 
 // 展示数据的结构
 interface UpkeepItem {
@@ -571,9 +562,9 @@ const query = reactive<any>({
   pageSize: 20,
   delFlag: null,
   status: null,
-  orderAdress: null,
+  orderAddress: null,
 });
-
+const role = localStorage.getItem("ms_role");
 // 重置数据和页面
 const reset = () => {
   location.reload();
@@ -584,9 +575,16 @@ const tableData = ref<TableItem[]>([]);
 const pageTotal = ref(0);
 // 获取表格数据
 const getData = () => {
-  getAllUpkeepOrders(query).then((res) => {
-    tableData.value = res.data.records;
-    pageTotal.value = res.data.total || 0;
+  userInformation().then((res) => {
+    if (role == "4") {
+      query.orderAddress = res.data.region;
+    } else {
+      query.orderAddress = null;
+    }
+    getAllUpkeepOrders(query).then((res) => {
+      tableData.value = res.data.records;
+      pageTotal.value = res.data.total || 0;
+    });
   });
 };
 
@@ -601,55 +599,45 @@ const handleSelect = (key: string, keyPath: string[]) => {
     query.delFlag = null;
     query.status = null;
   } else if (key === "2") {
-    query.status = 9;
+    query.status = 1;
     activeIndex.value = key;
     getAllUpkeepOrders(query).then((res) => {
       tableData.value = [];
       query.pageNum = 1;
       activeIndex.value = key;
       for (let index = 0; index < res.data.records.length; index++) {
-        if (
-          res.data.records[index].upKeep.status == 9 &&
-          res.data.records[index].upKeep.workerId == null
-        )
+        if (res.data.records[index].upKeep.workerId == null)
           tableData.value.push(res.data.records[index]);
       }
       pageTotal.value = tableData.value.length || 0;
     });
     return;
   } else if (key === "3") {
-    query.status = 9;
+    query.status = 1;
     getAllUpkeepOrders(query).then((res) => {
       tableData.value = [];
       query.pageNum = 1;
       activeIndex.value = key;
       for (let index = 0; index < res.data.records.length; index++) {
-        if (
-          res.data.records[index].upKeep.status == 9 &&
-          res.data.records[index].upKeep.workerId != null
-        )
+        if (res.data.records[index].upKeep.workerId != null)
           tableData.value.push(res.data.records[index]);
       }
       pageTotal.value = tableData.value.length || 0;
     });
     return;
   } else if (key === "4") {
-    query.status = 1;
-  } else if (key === "5") {
-    query.status = 7;
-  } else if (key === "6") {
     query.status = 2;
-  } else if (key === "7") {
-    query.status = 8;
-  } else if (key === "8") {
+  } else if (key === "5") {
     query.status = 3;
-  } else if (key === "9") {
+  } else if (key === "6") {
     query.status = 4;
-  } else if (key === "10") {
-    query.status = 6;
-  } else if (key === "11") {
+  } else if (key === "7") {
     query.status = 5;
-  } else if (key === "12") {
+  } else if (key === "8") {
+    query.status = 6;
+  } else if (key === "9") {
+    query.status = 7;
+  } else if (key === "10") {
     query.delFlag = 1;
     query.status = null;
   }
@@ -669,17 +657,19 @@ const handleSearch = () => {
   }
   query.pageNum = 1;
   activeIndex.value = "1";
-  getAllUpkeepOrders({ id: query.id }).then((res) => {
-    if (res.data.records.length > 0) {
-      ElMessage.success({ message: "查询成功", duration: 1000 });
-      tableData.value = res.data.records;
-    } else {
-      ElMessage.error({ message: "保养工单ID不存在", duration: 1000 });
-      tableData.value = [];
-    }
+  getAllUpkeepOrders({ id: query.id, orderAddress: query.orderAddress }).then(
+    (res) => {
+      if (res.data.records.length > 0) {
+        ElMessage.success({ message: "查询成功", duration: 1000 });
+        tableData.value = res.data.records;
+      } else {
+        ElMessage.error({ message: "保养工单ID不存在", duration: 1000 });
+        tableData.value = [];
+      }
 
-    pageTotal.value = tableData.value.length;
-  });
+      pageTotal.value = tableData.value.length;
+    }
+  );
 };
 
 // 分页导航
@@ -864,7 +854,7 @@ const showVehicleInfo = (vehicleInformation: VehicleInformationItem) => {
   }
   carVisible.value = true;
 };
-// 展示详细的维修工信息
+// 展示详细的工程师信息
 const workerVisible = ref(false);
 const workerInfo = ref<WorkerItem>({
   id: null,
@@ -925,11 +915,24 @@ const workerListToChoose = ref<any>({
   workerList: null,
   id: null,
 });
-const handleDispatchOrder = (maintenanceOrderId: any) => {
-  getAllWorkerNoPage({ status: "1", delFlag: 0 }).then((res) => {
-    workerListToChoose.value.workerList = res.data;
-    workerListToChoose.value.id = maintenanceOrderId;
-    chooseWorkerVisible.value = true;
+// 派单按钮事件
+const handleDispatchOrder = (upKeep: any) => {
+  getWorkerWithUser({ status: "1", delFlag: 0 }).then((res) => {
+    let temp = res.data.records;
+    let result: any[] = [];
+    userInformation().then((res) => {
+      const region = upKeep.orderAddress;
+      // 过滤出和当前订单地址区域相似的工程师
+      temp = temp.filter((item: any) => {
+        return region.toLowerCase().includes(item.user.region.toLowerCase());
+      });
+      for (let i = 0; i < temp.length; i++) {
+        result.push(temp[i].maintenanceWorkers);
+      }
+      workerListToChoose.value.workerList = result;
+      workerListToChoose.value.id = upKeep.id;
+      chooseWorkerVisible.value = true;
+    });
   });
 };
 const changeOrderStatus = (workerId: any) => {
@@ -938,33 +941,27 @@ const changeOrderStatus = (workerId: any) => {
     workerId: workerId,
   }).then((res: any) => {
     if (res.code == 200) {
-      ElMessage.success("派单成功，等待维修工接单");
+      ElMessage.success("派单成功，等待工程师接单");
       setTimeout(() => {
         if (activeIndex.value === "2") {
-          query.status = 9;
+          query.status = 1;
           getAllUpkeepOrders(query).then((res) => {
             tableData.value = [];
             query.pageNum = 1;
             for (let index = 0; index < res.data.records.length; index++) {
-              if (
-                res.data.records[index].maintenance.status == 9 &&
-                res.data.records[index].maintenance.workerId == null
-              ) {
+              if (res.data.records[index].maintenance.workerId == null) {
                 tableData.value.push(res.data.records[index]);
               }
             }
             pageTotal.value = tableData.value.length || 0;
           });
         } else if (activeIndex.value === "3") {
-          query.status = 9;
+          query.status = 1;
           getAllUpkeepOrders(query).then((res) => {
             tableData.value = [];
             query.pageNum = 1;
             for (let index = 0; index < res.data.records.length; index++) {
-              if (
-                res.data.records[index].maintenance.status == 9 &&
-                res.data.records[index].maintenance.workerId != null
-              ) {
+              if (res.data.records[index].maintenance.workerId != null) {
                 tableData.value.push(res.data.records[index]);
               }
             }
