@@ -18,5 +18,8 @@ export default defineConfig({
 	],
 	optimizeDeps: {
 		include: ['schart.js']
-	}
+	},
+	build: {
+		chunkSizeWarningLimit: 1000000, // 将警告阈值设置为 1MB
+	},
 });
