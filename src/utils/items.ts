@@ -31,7 +31,7 @@ export interface FittingItem {
     price: number | 0;
     unitPrice: number | 0;
 }
-// 维修工表部分字段（维修工单管理使用）
+// 工程师表部分字段（维修工单管理使用）
 export interface MaintenanceWorkerItem {
     id: string | null;
     realName: string | null;
@@ -50,7 +50,7 @@ export interface VehicleInformationItem {
     fuelType: string | null;
     year: string | null;
 }
-// 维修工管理使用，维修工绑定的用户部分信息
+// 工程师管理使用，工程师绑定的用户部分信息
 export interface User {
     id: string | null;
     nickName: string | null;
@@ -58,12 +58,12 @@ export interface User {
     email: null,
     tel: string | null;
 }
-// 维修工管理使用，维修工信息
+// 工程师管理使用，工程师信息
 export interface MaintenanceWorkers {
     id: string | null;
     status: string | null;
     idCard: string | null;
-    realName: string | null;
+    realName: null | string;
     sex: string | null;
     avatar: string | null;
     certificate: string | null;
