@@ -1,4 +1,4 @@
-、<template>
+<template>
   <div>
     <div class="container">
       <div class="handle-box">
@@ -700,11 +700,5 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   margin: auto;
   width: 40px;
   height: 40px;
-}
-
-el-table-column {
-  overflow: hidden; /* 隐藏溢出部分 */
-  text-overflow: ellipsis; /* 显示省略号 */
-  white-space: nowrap; /* 禁止文本换行 */
 }
 </style>
