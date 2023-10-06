@@ -26,25 +26,34 @@ const routes: RouteRecordRaw[] = [
                 name: 'commonUser',
                 meta: {
                     title: '普通用户',
-                    permiss: '2',
+                    permiss: '3',
                 },
                 component: () => import('../views/users/commonUser.vue'),
             },
             {
-                path: '/worker',
-                name: 'worker',
+                path: '/manageWorker',
+                name: 'manageWorker',
                 meta: {
-                    title: '维修工',
-                    permiss: '2',
+                    title: '工程师管理',
+                    permiss: '4',
                 },
-                component: () => import('../views/users/worker.vue'),
+                component: () => import('../views/users/manageWorker.vue'),
+            },
+            {
+                path: '/workerVerify',
+                name: 'workerVerify',
+                meta: {
+                    title: '工程师审核',
+                    permiss: '5',
+                },
+                component: () => import('../views/users/workerVerify.vue'),
             },
             {
                 path: '/blockManager',
                 name: 'blockManager',
                 meta: {
                     title: '区域管理员',
-                    permiss: '2',
+                    permiss: '6',
                 },
                 component: () => import('../views/users/blockManager.vue'),
             },
@@ -53,7 +62,7 @@ const routes: RouteRecordRaw[] = [
                 name: 'maintenance',
                 meta: {
                     title: '维修工单',
-                    permiss: '3',
+                    permiss: '8',
                 },
                 component: () => import('../views/orders/maintenance.vue'),
             },
@@ -62,43 +71,25 @@ const routes: RouteRecordRaw[] = [
                 name: 'upkeep',
                 meta: {
                     title: '保养工单',
-                    permiss: '3',
+                    permiss: '9',
                 },
                 component: () => import('../views/orders/upkeep.vue'),
             },
             {
-                path: '/view1',
-                name: 'view1',
+                path: '/account',
+                name: 'account',
                 meta: {
-                    title: 'view1',
-                    permiss: '4',
+                    title: '账目相关',
+                    permiss: '10',
                 },
-                component: () => import('../views/accounts/view1.vue'),
-            },
-            {
-                path: '/view2',
-                name: 'view2',
-                meta: {
-                    title: 'view2',
-                    permiss: '4',
-                },
-                component: () => import('../views/accounts/view2.vue'),
-            },
-            {
-                path: '/view3',
-                name: 'view3',
-                meta: {
-                    title: 'view3',
-                    permiss: '4',
-                },
-                component: () => import('../views/accounts/view3.vue'),
+                component: () => import('../views/accounts/account.vue'),
             },
             {
                 path: '/fittings-management',
                 name: 'fittings-management',
                 meta: {
                     title: '配件管理',
-                    permiss: '5',
+                    permiss: '11',
                 },
                 component: () => import('../views/fittings/fittings-management.vue'),
             },
@@ -107,7 +98,7 @@ const routes: RouteRecordRaw[] = [
                 name: 'repair-shop',
                 meta: {
                     title: '维修厂管理',
-                    permiss: '6',
+                    permiss: '12',
                 },
                 component: () => import('../views/repair-shops/repair-shop.vue'),
             },
@@ -116,15 +107,33 @@ const routes: RouteRecordRaw[] = [
                 name: 'permission',
                 meta: {
                     title: '权限管理',
-                    permiss: '7',
+                    permiss: '13',
                 },
                 component: () => import('../views/permissions/permission.vue'),
+            },
+            {
+                path: '/brands-management',
+                name: 'brands-management',
+                meta: {
+                    title: '品牌管理',
+                    permiss: '14',
+                },
+                component: () => import('../views/fittings/brands-management.vue'),
+            },
+            {
+                path: '/types-management',
+                name: 'types-management',
+                meta: {
+                    title: '分类管理',
+                    permiss: '15',
+                },
+                component: () => import('../views/fittings/types-management.vue'),
             },
         ],
     },
     {
         path: '/login',
-        name: 'Login',
+        name: 'login',
         meta: {
             title: '登录',
         },
