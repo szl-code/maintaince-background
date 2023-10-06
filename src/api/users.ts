@@ -29,6 +29,17 @@ export function getAllUser(data: any) {
         data
     })
 }
+// 条件不分页查询用户
+export function getAllUserNoPage(data: any) {
+    return request({
+        url: '/user/selectAll',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
 // 根据id查询用户
 export function getUserById(data: any) {
     return request({
@@ -81,5 +92,13 @@ export function addOneUser(data: any) {
             'Content-Type': CONTENT_TYPE.jsonData
         },
         data,
+    })
+}
+
+// 获取当前用户信息
+export function userInformation() {
+    return request({
+        url: '/user/userInformation',
+        method: 'post',
     })
 }
