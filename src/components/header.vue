@@ -35,12 +35,12 @@
 import { onMounted } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useRouter } from "vue-router";
-import imgurl from "../assets/img/img.jpg";
 import { logout } from "../api/users";
 import { ElMessage } from "element-plus";
 
 const username: string | null = localStorage.getItem("ms_username");
 const message: number = 2;
+const imgurl = localStorage.getItem("avatar");
 
 const sidebar = useSidebarStore();
 // 侧边栏折叠
@@ -66,7 +66,7 @@ const handleCommand = (command: string) => {
       }
     });
   } else if (command == "user") {
-    router.push("/user");
+    router.push("/userPerson");
   }
 };
 </script>
