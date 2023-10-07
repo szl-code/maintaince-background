@@ -85,22 +85,22 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('../views/accounts/account.vue'),
             },
             {
-                path: '/fittings-management',
-                name: 'fittings-management',
+                path: '/fittingsManagement',
+                name: 'fittingsManagement',
                 meta: {
                     title: '配件管理',
                     permiss: '11',
                 },
-                component: () => import('../views/fittings/fittings-management.vue'),
+                component: () => import('../views/fittings/fittingsManagement.vue'),
             },
             {
-                path: '/repair-shop',
-                name: 'repair-shop',
+                path: '/repairShop',
+                name: 'repairShop',
                 meta: {
                     title: '维修厂管理',
                     permiss: '12',
                 },
-                component: () => import('../views/repair-shops/repair-shop.vue'),
+                component: () => import('../views/repair-shops/repairShop.vue'),
             },
             {
                 path: '/permission',
@@ -112,22 +112,31 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('../views/permissions/permission.vue'),
             },
             {
-                path: '/brands-management',
-                name: 'brands-management',
+                path: '/brandsManagement',
+                name: 'brandsManagement',
                 meta: {
                     title: '品牌管理',
                     permiss: '14',
                 },
-                component: () => import('../views/fittings/brands-management.vue'),
+                component: () => import('../views/fittings/brandsManagement.vue'),
             },
             {
-                path: '/types-management',
-                name: 'types-management',
+                path: '/typesManagement',
+                name: 'typesManagement',
                 meta: {
                     title: '分类管理',
                     permiss: '15',
                 },
-                component: () => import('../views/fittings/types-management.vue'),
+                component: () => import('../views/fittings/typesManagement.vue'),
+            },
+            {
+                path: '/userPerson',
+                name: 'userPerson',
+                meta: {
+                    title: '个人中心',
+                    permiss: '16',
+                },
+                component: () => import('../views/users/userPerson.vue'),
             },
         ],
     },
