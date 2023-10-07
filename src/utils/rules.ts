@@ -41,6 +41,8 @@ export const rules = ref<FormRules>({
     unitPrice: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
     shop: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
     description: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    brand: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
+    type: [{ required: true, message: "该字段不能为空", trigger: "blur" }],
 
     "user.tel": [
         { required: true, message: "手机号不能为空", trigger: "blur" },
