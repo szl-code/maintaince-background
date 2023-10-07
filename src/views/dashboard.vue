@@ -422,7 +422,6 @@
 
 <script setup lang="ts" name="dashboard">
 import { useRouter } from "vue-router";
-import imgurl from "../assets/img/img.jpg";
 
 import * as echarts from "echarts";
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
@@ -441,6 +440,7 @@ import { getAllMaintenanceOrders, getAllUpkeepOrders } from "../api/orders";
 
 const name = localStorage.getItem("ms_username");
 const ms_role = localStorage.getItem("ms_role");
+const imgurl = localStorage.getItem("avatar");
 const region = ref();
 const role: string = ms_role === "3" ? "超级管理员" : "区域经理";
 const initPerson = () => {
@@ -577,6 +577,7 @@ onMounted(() => {
   intervalId = setInterval(() => {
     initData(histogramChart);
     initTableData();
+    initNum();
   }, 30000); // 每30秒钟更新可视化数据
 });
 onBeforeUnmount(() => {
