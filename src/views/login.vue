@@ -47,7 +47,7 @@ import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 import { Lock, User } from "@element-plus/icons-vue";
 import { Loading } from "element-plus/es/components/loading/src/service";
-import { login } from "../api/users";
+import { login, userInformation } from "../api/users";
 
 const router = useRouter();
 const param = reactive({
@@ -92,8 +92,11 @@ const submitForm = (formEl: FormInstance | undefined) => {
             }
             permiss.handleSet(keys.value);
             localStorage.setItem("ms_keys", JSON.stringify(keys.value));
-            loading.close();
-            router.push("/");
+            userInformation().then((res1: any) => {
+              localStorage.setItem("avatar", res1.avatar);
+              loading.close();
+              router.push("/");
+            });
           } else {
             ElMessage.error({ message: "您不是管理员", duration: 1000 });
           }
