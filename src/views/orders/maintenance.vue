@@ -486,7 +486,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { ref, reactive, onMounted, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox, FormInstance } from "element-plus";
 import {
   getAllMaintenanceOrders,
@@ -560,6 +560,17 @@ const getData = () => {
 
 // 初始化加载要展示的维修工单数据
 getData();
+let intervalId: any; // 保存 setInterval 返回的定时器 ID
+onMounted(() => {
+  // 组件挂载时启动定时器
+  intervalId = setInterval(() => {
+    getData();
+  }, 30000); // 每30秒钟更新维修工单数据
+});
+onBeforeUnmount(() => {
+  // 组件卸载时清除定时器
+  clearInterval(intervalId);
+});
 
 // 默认选中的菜单下标
 const activeIndex = ref("1");
