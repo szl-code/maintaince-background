@@ -245,6 +245,7 @@
             :http-request="arrangeData"
             accept=".jpg,.jpeg,.png"
             :show-file-list="false"
+            :on-exceed="formHandleExceed"
           >
             <el-avatar shape="square" :size="80" :src="url" />
             <span slot="tip" class="el-upload__tip" style="margin: 0 10px"
@@ -551,13 +552,23 @@ const formMaxSize = 10; // 上传文件大小
 const image = ref(); // 暂存图片数据
 const url = ref(); // 暂存图片地址
 function arrangeData(param: any) {
-  image.value = param.file;
+  let file: any;
+  if (param.file) {
+    file = param.file;
+  } else {
+    file = param;
+  }
+  image.value = file;
   // 转换图片数据为路径
   const reader = new FileReader();
   reader.onload = (event: any) => {
     url.value = event.target.result;
   };
-  reader.readAsDataURL(param.file);
+  reader.readAsDataURL(file);
+}
+// 允许上传文件个数验证，将要上传的文件替换为最新选择的图片
+function formHandleExceed(files: any, formFileList: any) {
+  arrangeData(files[0]);
 }
 // 开始上传前验证
 function beforeUploadForm(file: any) {
