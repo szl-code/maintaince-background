@@ -401,18 +401,14 @@
             /></el-icon>
           </el-form-item>
           <el-form-item label="工作照">
-            <el-upload>
-              <el-avatar shape="square" :size="80" :src="form.worker.avatar" />
-            </el-upload>
+            <el-avatar shape="square" :size="80" :src="form.worker.avatar" />
           </el-form-item>
           <el-form-item label="技能等级证书">
-            <el-upload>
-              <el-avatar
-                shape="square"
-                :size="80"
-                :src="form.worker.certificate"
-              />
-            </el-upload>
+            <el-avatar
+              shape="square"
+              :size="80"
+              :src="form.worker.certificate"
+            />
           </el-form-item>
           <el-form-item label="保证金/元" prop="worker.deposit">
             <el-input-number
