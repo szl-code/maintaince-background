@@ -88,6 +88,17 @@ export function getAllFittingsBrand(data: any) {
         data
     })
 }
+// 条件不分页查询配件品牌
+export function getAllFittingsBrandNoPage(data: any) {
+    return request({
+        url: '/fittingsBrand/selectAll',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
 // 根据id查询配件品牌
 export function getFittingsBrandById(data: any) {
     return request({
@@ -149,6 +160,17 @@ export function addOneFittingsBrand(data: any) {
 export function getAllFittingsType(data: any) {
     return request({
         url: '/fittingsType/selectPage',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
+// 条件不分页查询配件分类
+export function getAllFittingsTypeNoPage(data: any) {
+    return request({
+        url: '/fittingsType/selectAll',
         method: 'post',
         headers: {
             'Content-Type': CONTENT_TYPE.jsonData
