@@ -250,6 +250,7 @@
             :http-request="arrangeData"
             accept=".jpg,.jpeg,.png"
             :show-file-list="false"
+            :on-exceed="formHandleExceed"
           >
             <el-avatar :size="80" :src="form.avatar" />
             <span slot="tip" class="el-upload__tip" style="margin: 0 10px"
@@ -726,12 +727,23 @@ const handleEdit = (row: any) => {
 const num = 1; // 上传文件数量
 const formMaxSize = 10; // 上传文件大小
 function arrangeData(param: any) {
-  updateImage({ id: form.id, file: param.file }).then((res: any) => {
+  let file: any;
+  if (param.file) {
+    file = param.file;
+  } else {
+    file = param;
+  }
+  updateImage({ id: form.id, file: file }).then((res: any) => {
     if (res.code == 200) {
       localStorage.setItem("avatar", res.msg);
       form.avatar = res.msg;
+      getData();
     }
   });
+}
+// 允许上传文件个数验证，将要上传的文件替换为最新选择的图片
+function formHandleExceed(files: any, formFileList: any) {
+  arrangeData(files[0]);
 }
 // 开始上传前验证
 function beforeUploadForm(file: any) {
@@ -756,6 +768,7 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   await formEl.validate((valid, fields) => {
     if (valid) {
       form.email = form.email ? form.email : null;
+      form.avatar = null;
       updateOneUser(form).then((res: any) => {
         if (res.code == 200) {
           ElMessage.success({ message: "修改成功", duration: 1000 });
