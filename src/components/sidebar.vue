@@ -120,17 +120,17 @@ const items = [
     permiss: "11",
     subs: [
       {
-        index: "/fittings-management",
+        index: "/fittingsManagement",
         title: "配件管理",
         permiss: "14",
       },
       {
-        index: "/brands-management",
+        index: "/brandsManagement",
         title: "品牌管理",
         permiss: "14",
       },
       {
-        index: "/types-management",
+        index: "/typesManagement",
         title: "分类管理",
         permiss: "15",
       },
@@ -138,7 +138,7 @@ const items = [
   },
   {
     icon: "Location",
-    index: "/repair-shop",
+    index: "/repairShop",
     title: "维修厂管理",
     permiss: "12",
   },
