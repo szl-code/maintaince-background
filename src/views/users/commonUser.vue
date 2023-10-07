@@ -243,8 +243,18 @@
           <el-input readonly v-model="form.id"></el-input>
         </el-form-item>
         <el-form-item label="头像">
-          <el-upload>
+          <el-upload
+            :limit="num"
+            :before-upload="beforeUploadForm"
+            :list-type="'picture'"
+            :http-request="arrangeData"
+            accept=".jpg,.jpeg,.png"
+            :show-file-list="false"
+          >
             <el-avatar :size="80" :src="form.avatar" />
+            <span slot="tip" class="el-upload__tip" style="margin: 0 10px"
+              >只能上传jpg/jpeg/png文件，且不超过{{ formMaxSize }}M</span
+            >
           </el-upload>
         </el-form-item>
         <el-form-item label="手机号" prop="tel">
@@ -340,6 +350,7 @@ import {
   updateOneUser,
   getUserById,
   addOneUser,
+  updateImage,
 } from "../../api/users";
 import {
   Delete,
@@ -710,6 +721,35 @@ const handleEdit = (row: any) => {
   form.realName = row.realName;
   editVisible.value = true;
 };
+
+// 用户头像修改相关
+const num = 1; // 上传文件数量
+const formMaxSize = 10; // 上传文件大小
+function arrangeData(param: any) {
+  updateImage({ id: form.id, file: param.file }).then((res: any) => {
+    if (res.code == 200) {
+      localStorage.setItem("avatar", res.msg);
+      form.avatar = res.msg;
+    }
+  });
+}
+// 开始上传前验证
+function beforeUploadForm(file: any) {
+  // 验证文件大小
+  if (file.size / 1024 / 1024 > formMaxSize) {
+    ElMessage.warning(`上传文件大小不能超过${formMaxSize}M!`);
+    return false;
+  }
+  // 验证文件类型
+  var testmsg = file.name.substring(file.name.lastIndexOf(".") + 1);
+  const extension =
+    testmsg === "jpg" || testmsg === "jpeg" || testmsg === "png";
+  if (!extension) {
+    ElMessage.warning("上传文件只能是jpeg/jpg/png格式!");
+  }
+  return extension;
+}
+
 // 提交修改后的用户信息
 const saveEdit = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
