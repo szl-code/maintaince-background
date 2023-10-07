@@ -102,3 +102,15 @@ export function userInformation() {
         method: 'post',
     })
 }
+
+// 修改当前用户头像
+export function updateImage(data: any) {
+    return request({
+        url: '/user/updateImage',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.fileData
+        },
+        data
+    })
+}
