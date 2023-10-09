@@ -564,7 +564,7 @@ let intervalId: any; // 保存 setInterval 返回的定时器 ID
 onMounted(() => {
   // 组件挂载时启动定时器
   intervalId = setInterval(() => {
-    getData();
+    handleSelect(activeIndex.value, []);
   }, 30000); // 每30秒钟更新维修工单数据
 });
 onBeforeUnmount(() => {
@@ -930,35 +930,7 @@ const changeOrderStatus = (workerId: any) => {
   }).then((res: any) => {
     if (res.code == 200) {
       ElMessage.success("派单成功，等待工程师接单");
-      setTimeout(() => {
-        if (activeIndex.value === "2") {
-          query.status = 1;
-          getAllMaintenanceOrders(query).then((res) => {
-            tableData.value = [];
-            query.pageNum = 1;
-            for (let index = 0; index < res.data.records.length; index++) {
-              if (res.data.records[index].maintenance.workerId == null) {
-                tableData.value.push(res.data.records[index]);
-              }
-            }
-            pageTotal.value = tableData.value.length || 0;
-          });
-        } else if (activeIndex.value === "3") {
-          query.status = 1;
-          getAllMaintenanceOrders(query).then((res) => {
-            tableData.value = [];
-            query.pageNum = 1;
-            for (let index = 0; index < res.data.records.length; index++) {
-              if (res.data.records[index].maintenance.workerId != null) {
-                tableData.value.push(res.data.records[index]);
-              }
-            }
-            pageTotal.value = tableData.value.length || 0;
-          });
-        } else {
-          getData();
-        }
-      }, 1000);
+      handleSelect(activeIndex.value, []);
     }
   });
   chooseWorkerVisible.value = false;
