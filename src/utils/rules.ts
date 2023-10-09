@@ -19,6 +19,10 @@ export const rules = ref<FormRules>({
         { required: true, message: "密码不能为空", trigger: "blur" },
         { min: 3, max: 20, message: "密码长度在3~20位", trigger: "blur" },
     ],
+    newPassword: [
+        { required: true, message: "密码不能为空", trigger: "blur" },
+        { min: 3, max: 20, message: "密码长度在3~20位", trigger: "blur" },
+    ],
     nickName: [
         { required: true, message: "昵称不能为空", trigger: "blur" },
         { min: 1, max: 20, message: "昵称长度在1~20位", trigger: "blur" },

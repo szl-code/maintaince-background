@@ -114,3 +114,15 @@ export function updateImage(data: any) {
         data
     })
 }
+
+// 修改用户密码
+export function updateUserPassword(params: any) {
+    return request({
+        url: '/updatePassword',
+        method: 'get',
+        headers: {
+            'Content-Type': CONTENT_TYPE.formData
+        },
+        params,
+    })
+}
