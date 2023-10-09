@@ -85,11 +85,11 @@
               <el-button type="primary" @click="onSubmit(ruleFormRef)"
                 >保存</el-button
               >
-              <el-button
-                style="position: absolute; left: 50px"
-                type="warning"
-                @Click="resetForm(ruleFormRef)"
+              <el-button type="warning" @click="resetForm(ruleFormRef)"
                 >重置</el-button
+              >
+              <el-button type="primary" @click="updatePassword"
+                >修改密码</el-button
               >
             </el-form-item>
           </el-form>
@@ -122,16 +122,43 @@
         </span>
       </template>
     </el-dialog>
+    <el-dialog title="修改密码" v-model="updatePasswordVisible" width="600px">
+      <el-form
+        label-width="100px"
+        ref="ruleFormRef2"
+        :model="form"
+        :rules="rules"
+      >
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input v-model="form.newPassword" clearable />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="updatePasswordVisible = false">取 消</el-button>
+          <el-button type="primary" @click="savePassword(ruleFormRef2)"
+            >保 存</el-button
+          >
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts" name="user">
 import { reactive, ref } from "vue";
+import { useRouter } from "vue-router";
 import VueCropper from "vue-cropperjs";
 import "cropperjs/dist/cropper.css";
 import { ElMessage, FormInstance } from "element-plus";
 import { rules } from "../../utils/rules";
-import { updateImage, updateOneUser, userInformation } from "../../api/users";
+import {
+  updateImage,
+  updateOneUser,
+  userInformation,
+  updateUserPassword,
+  logout,
+} from "../../api/users";
 
 const ms_role = localStorage.getItem("ms_role");
 const region = ref();
@@ -205,6 +232,7 @@ const form = reactive<any>({
   tel: null,
   sex: null,
   realName: null,
+  newPassword: null,
 });
 
 // 获取当前用户信息
@@ -256,6 +284,7 @@ const onSubmit = async (formEl: FormInstance | undefined) => {
     if (valid && !flag.value) {
       form.email = form.email ? form.email : null;
       form.region = form.region ? form.region : null;
+      form.newPassword = null;
       updateOneUser(form).then((res: any) => {
         if (res.code == 200) {
           ElMessage.success({ message: "修改成功", duration: 1000 });
@@ -264,6 +293,38 @@ const onSubmit = async (formEl: FormInstance | undefined) => {
       });
     } else {
       ElMessage.error("数据格式不规范");
+    }
+  });
+};
+
+// 修改密码相关
+const updatePasswordVisible = ref(false); // 控制是否展示密码修改页面
+// 校验规则
+const ruleFormRef2 = ref<FormInstance>();
+const updatePassword = () => {
+  form.newPassword = null;
+  updatePasswordVisible.value = true;
+};
+// 提交新密码
+const router = useRouter();
+const savePassword = async (formEl: FormInstance | undefined) => {
+  if (!formEl) return;
+  await formEl.validate((valid, fields) => {
+    if (valid) {
+      updateUserPassword({ tel: form.tel, password: form.newPassword }).then(
+        (res: any) => {
+          if (res.code == 200) {
+            updatePasswordVisible.value = false;
+            logout().then((res2: any) => {
+              if (res2.code == 200) {
+                ElMessage.success("密码修改成功，请重新登录");
+                localStorage.clear();
+                router.push("/login");
+              }
+            });
+          }
+        }
+      );
     }
   });
 };
