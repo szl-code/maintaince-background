@@ -33,7 +33,7 @@ request.interceptors.request.use(
     // 本地会话读取 token
     const no_token_urls = ["/fittings/selectPage", "/fittings/selectAll", "/fittings/selectLikeAll", "/repairShop/selectPage",
       "/repairShop/selectAll", "/repairShop/selectLikeAll", "/fittingsType/selectPage", "/fittingsType/selectAll",
-      "/fittingsBrand/selectAll", "/fittingsBrand/selectPage", "/login"];
+      "/fittingsBrand/selectAll", "/fittingsBrand/selectPage", "/login", "/updatePassword"];
     const token = localStorage.getItem('token')
     if (!no_token_urls.includes(current_url) && token) {
       config.headers!['token'] = token
