@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import { MaintenanceWorkers } from "../../utils/items";
 import {
   getAllWorkerNoPage,
@@ -143,6 +143,17 @@ const getData = () => {
 };
 
 getData();
+let intervalId: any; // 保存 setInterval 返回的定时器 ID
+onMounted(() => {
+  // 组件挂载时启动定时器
+  intervalId = setInterval(() => {
+    getData();
+  }, 60000); // 每1分钟更新工程师申请数据
+});
+onBeforeUnmount(() => {
+  // 组件卸载时清除定时器
+  clearInterval(intervalId);
+});
 
 // 分离图片地址
 const splitImg = (img: any) => {
