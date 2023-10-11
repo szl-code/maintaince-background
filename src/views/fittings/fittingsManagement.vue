@@ -348,8 +348,19 @@
           <el-input v-model="form.shop"></el-input>
         </el-form-item>
         <el-form-item label="图片">
-          <el-upload>
-            <el-avatar shape="square" :size="80" :src="form.image" />
+          <el-upload
+            :limit="num"
+            :before-upload="beforeUploadForm"
+            :list-type="'picture'"
+            :http-request="arrangeData"
+            accept=".jpg,.jpeg,.png"
+            :show-file-list="false"
+            :on-exceed="formHandleExceed"
+          >
+            <el-avatar shape="square" :size="80" :src="url" />
+            <span slot="tip" class="el-upload__tip" style="margin: 0 10px"
+              >只能上传jpg/jpeg/png文件，且不超过{{ formMaxSize }}M</span
+            >
           </el-upload>
         </el-form-item>
         <el-form-item label="描述" prop="description">
@@ -653,6 +664,46 @@ const resetForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.resetFields();
 };
+// 配件图片添加相关
+const num = 1; // 上传文件数量
+const formMaxSize = 10; // 上传文件大小
+const image = ref(); // 暂存图片数据
+const url = ref(); // 暂存图片地址
+function arrangeData(param: any) {
+  let file: any;
+  if (param.file) {
+    file = param.file;
+  } else {
+    file = param;
+  }
+  image.value = file;
+  // 转换图片数据为路径
+  const reader = new FileReader();
+  reader.onload = (event: any) => {
+    url.value = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+// 允许上传文件个数验证，将要上传的文件替换为最新选择的图片
+function formHandleExceed(files: any, formFileList: any) {
+  arrangeData(files[0]);
+}
+// 开始上传前验证
+function beforeUploadForm(file: any) {
+  // 验证文件大小
+  if (file.size / 1024 / 1024 > formMaxSize) {
+    ElMessage.warning(`上传文件大小不能超过${formMaxSize}M!`);
+    return false;
+  }
+  // 验证文件类型
+  var testmsg = file.name.substring(file.name.lastIndexOf(".") + 1);
+  const extension =
+    testmsg === "jpg" || testmsg === "jpeg" || testmsg === "png";
+  if (!extension) {
+    ElMessage.warning("上传文件只能是jpeg/jpg/png格式!");
+  }
+  return extension;
+}
 
 // 新增配件
 const types = ref();
@@ -666,6 +717,9 @@ const handleAdd = () => {
   getAllFittingsBrandNoPage({ delFlag: 0 }).then((res) => {
     brands.value = res.data;
   });
+  // 清空待新增的数据
+  image.value = null;
+  url.value = null;
 
   form.id = null;
   form.name = null;
@@ -673,7 +727,7 @@ const handleAdd = () => {
   form.num = 0;
   form.unitPrice = 0;
   form.shop = null;
-  form.image = null;
+  form.image = "";
   form.description = null;
   form.type = null;
   form.brand = null;
@@ -686,15 +740,17 @@ const addUser = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
     if (valid) {
-      addOneFittings({ fitting: JSON.stringify(form) }).then((res: any) => {
-        if (res.code == 200) {
-          ElMessage.success({ message: "新增成功", duration: 500 });
-          addVisible.value = false;
-          setTimeout(() => {
-            location.reload();
-          }, 500);
+      addOneFittings({ fitting: JSON.stringify(form), file: image.value }).then(
+        (res: any) => {
+          if (res.code == 200) {
+            ElMessage.success({ message: "新增成功", duration: 500 });
+            addVisible.value = false;
+            setTimeout(() => {
+              location.reload();
+            }, 500);
+          }
         }
-      });
+      );
     }
   });
 };
@@ -710,16 +766,7 @@ const handleEdit = (row: any) => {
     brands.value = res.data;
   });
 
-  form.id = row.id;
-  form.name = row.name;
-  form.model = row.model;
-  form.num = parseInt(row.num);
-  form.unitPrice = row.unitPrice;
-  form.shop = row.shop;
-  form.image = "";
-  form.description = row.description;
-  form.type = row.type;
-  form.brand = row.brand;
+  form = row;
   editVisible.value = true;
 };
 
@@ -728,6 +775,7 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
     if (valid) {
+      form.image = null;
       updateOneFittings({ fitting: JSON.stringify(form) }).then((res: any) => {
         if (res.code == 200) {
           ElMessage.success({ message: "修改成功", duration: 1000 });
