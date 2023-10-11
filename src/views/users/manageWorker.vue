@@ -139,9 +139,11 @@
           <template #default="scope">
             <el-image
               class="table-td-thumb"
-              :src="scope.row.maintenanceWorkers?.avatar"
+              :src="scope.row.maintenanceWorkers?.avatar.split(',')[0]"
               :z-index="10"
-              :preview-src-list="[scope.row.maintenanceWorkers?.avatar]"
+              :preview-src-list="[
+                scope.row.maintenanceWorkers?.avatar.split(',')[0],
+              ]"
               preview-teleported
             >
             </el-image>
@@ -151,9 +153,11 @@
           <template #default="scope">
             <el-image
               class="table-td-thumb"
-              :src="scope.row.maintenanceWorkers?.certificate"
+              :src="scope.row.maintenanceWorkers?.certificate.split(',')[2]"
               :z-index="10"
-              :preview-src-list="[scope.row.maintenanceWorkers?.certificate]"
+              :preview-src-list="[
+                scope.row.maintenanceWorkers?.certificate.split(',')[2],
+              ]"
               preview-teleported
             >
             </el-image>
@@ -401,13 +405,17 @@
             /></el-icon>
           </el-form-item>
           <el-form-item label="工作照">
-            <el-avatar shape="square" :size="80" :src="form.worker.avatar" />
+            <el-avatar
+              shape="square"
+              :size="80"
+              :src="form.worker.avatar.split(',')[0]"
+            />
           </el-form-item>
           <el-form-item label="技能等级证书">
             <el-avatar
               shape="square"
               :size="80"
-              :src="form.worker.certificate"
+              :src="form.worker.certificate.split(',')[0]"
             />
           </el-form-item>
           <el-form-item label="保证金/元" prop="worker.deposit">
@@ -886,16 +894,7 @@ const handleEdit = (row: any) => {
   form.user.email = row.user.email;
   form.user.tel = row.user.tel;
   // 工程师用
-  form.worker.id = row.maintenanceWorkers.id;
-  form.worker.idCard = row.maintenanceWorkers.idCard;
-  form.worker.realName = row.maintenanceWorkers.realName;
-  form.worker.sex = row.maintenanceWorkers.sex;
-  form.worker.avatar = null;
-  form.worker.certificate = null;
-  form.worker.level = row.maintenanceWorkers.level;
-  form.worker.deposit = row.maintenanceWorkers.deposit;
-  form.worker.commentStar = row.maintenanceWorkers.commentStar;
-  form.worker.commentNum = row.maintenanceWorkers.commentNum;
+  form.worker = row.maintenanceWorkers;
 
   flag.value = false;
   isShow.value = false;
@@ -924,6 +923,8 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
     if (valid && !flag.value) {
       form.user.email = form.user.email ? form.user.email : null;
       form.user.region = form.user.region ? form.user.region : null;
+      form.worker.avatar = null;
+      form.worker.certificate = null;
       // 先修改维修表
       updateOneWorker({ maintenanceWorker: JSON.stringify(form.worker) }).then(
         (res: any) => {

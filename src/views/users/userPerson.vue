@@ -22,7 +22,6 @@
             </div>
             <div class="info-name">{{ name }}</div>
             <div style="font-size: 18px">{{ role }}</div>
-            <div style="font-size: 18px">{{ region }}45454</div>
           </div>
         </el-card>
       </el-col>
@@ -161,7 +160,6 @@ import {
 } from "../../api/users";
 
 const ms_role = localStorage.getItem("ms_role");
-const region = ref();
 const role: string = ms_role === "3" ? "超级管理员" : "区域经理";
 const name = localStorage.getItem("ms_username");
 // 暂存图片数据
@@ -182,7 +180,6 @@ const showDialog = () => {
 // 头像选中后操作
 const setImage = (e: any) => {
   const file = e.target.files[0];
-  imgData.value = file;
   // 判断上传的文件是否为图片
   if (!file.type.includes("image/")) {
     return;
@@ -198,6 +195,22 @@ const setImage = (e: any) => {
 // 裁剪图片
 const cropImage = () => {
   cropImg.value = cropper.value.getCroppedCanvas().toDataURL();
+  imgData.value = base64toFile(
+    cropper.value.getCroppedCanvas().toDataURL(),
+    "croppedImage.png"
+  );
+};
+// base64转file方法
+const base64toFile = (urlData: any, fileName: string) => {
+  let arr = urlData.split(",");
+  let mime = arr[0].match(/:(.*?);/)[1];
+  let bytes = atob(arr[1]); // 解码base64
+  let n = bytes.length;
+  let ia = new Uint8Array(n);
+  while (n--) {
+    ia[n] = bytes.charCodeAt(n);
+  }
+  return new File([ia], fileName, { type: mime });
 };
 
 // 保存头像
@@ -211,6 +224,8 @@ const saveAvatar = () => {
   formData.append("file", imgData.value);
   updateImage(formData).then((res: any) => {
     if (res.code == 200) {
+      ElMessage.success("修改头像成功");
+      getCurrentUserInfo();
       location.reload();
     }
   });

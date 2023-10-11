@@ -622,10 +622,7 @@ const addUser = async (formEl: FormInstance | undefined) => {
 
 // 编辑维修厂
 const handleEdit = (row: any) => {
-  form.id = row.id;
-  form.name = row.name;
-  form.tel = row.tel;
-  form.image = null;
+  form = row;
   editVisible.value = true;
 };
 // 提交修改后的维修厂信息
@@ -634,6 +631,7 @@ const saveEdit = async (formEl: FormInstance | undefined) => {
   await formEl.validate((valid, fields) => {
     if (valid) {
       form.email = form.email ? form.email : null;
+      form.image = null;
       updateOneRepairShop({ repairShop: JSON.stringify(form) }).then(
         (res: any) => {
           if (res.code == 200) {

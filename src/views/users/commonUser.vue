@@ -684,7 +684,6 @@ const handleAdd = () => {
   form.id = null;
   form.nickName = null;
   form.email = null;
-  form.password = null;
   form.tel = null;
   form.sex = "0";
   form.avatar = null;
