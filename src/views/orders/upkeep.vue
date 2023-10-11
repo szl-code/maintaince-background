@@ -67,13 +67,13 @@
         ></el-table-column>
         <el-table-column
           width="120"
-          prop="name"
+          prop="userName"
           label="客户姓名"
           :align="'center'"
         ></el-table-column>
         <el-table-column
           width="120"
-          prop="tel"
+          prop="userTel"
           label="客户手机号"
           :align="'center'"
         ></el-table-column>
@@ -152,10 +152,15 @@
         <el-table-column width="120" label="工程师信息" :align="'center'">
           <template #default="scope">
             <el-button
-              v-if="scope.row.upKeep"
+              v-if="scope.row.maintenanceWorkers"
               type="success"
               text
-              @click="showWorkerVisibleInfo(scope.row.upKeep)"
+              @click="
+                showWorkerVisibleInfo(
+                  scope.row.maintenanceWorkers,
+                  scope.row.tel
+                )
+              "
               >查看详情</el-button
             >
           </template>
@@ -325,6 +330,9 @@
         <el-form-item label="车辆ID">
           <el-input readonly v-model="carInfo.id"></el-input>
         </el-form-item>
+        <el-form-item label="车辆图片">
+          <el-avatar :size="80" shape="square" :src="carInfo.image"></el-avatar>
+        </el-form-item>
         <el-form-item label="车型">
           <el-input readonly v-model="carInfo.models"></el-input>
         </el-form-item>
@@ -338,13 +346,13 @@
           <el-input readonly v-model="carInfo.brand"></el-input>
         </el-form-item>
         <el-form-item label="车身颜色">
-          <el-input v-model="carInfo.color"></el-input>
+          <el-input readonly v-model="carInfo.color"></el-input>
         </el-form-item>
         <el-form-item label="燃油类型">
-          <el-input v-model="carInfo.fuelType"></el-input>
+          <el-input readonly v-model="carInfo.fuelType"></el-input>
         </el-form-item>
         <el-form-item label="年份">
-          <el-input v-model="carInfo.year"></el-input>
+          <el-input readonly v-model="carInfo.year"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -361,6 +369,9 @@
         </el-form-item>
         <el-form-item label="姓名">
           <el-input readonly v-model="workerInfo.realName"></el-input>
+        </el-form-item>
+        <el-form-item label="电话">
+          <el-input readonly v-model="workerInfo.tel"></el-input>
         </el-form-item>
         <el-form-item label="性别">
           <el-input readonly v-model="workerInfo.sex"></el-input>
@@ -490,8 +501,13 @@ import {
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
 import { rules } from "../../utils/rules";
-import { getAllWorkerNoPage, getWorkerWithUser } from "../../api/workers";
+import {
+  getAllWorkerNoPage,
+  getWorkerById,
+  getWorkerWithUser,
+} from "../../api/workers";
 import { userInformation } from "../../api/users";
+import { getVehicleInformationById } from "../../api/vehicleInformation";
 
 // 展示数据的结构
 interface UpkeepItem {
@@ -544,11 +560,13 @@ interface VehicleInformationItem {
   color: string | null;
   fuelType: string | null;
   year: string | null;
+  image: string | null;
 }
 
 interface TableItem {
-  name: string | null;
-  tel: string | null;
+  userName: string | null;
+  userTel: string | null;
+  tel: null;
   upKeep: UpkeepItem | null;
   fitting: FittingItem[] | null;
   upKeepWorkers: WorkerItem | null;
@@ -850,46 +868,59 @@ const carInfo = ref<VehicleInformationItem>({
   color: null,
   fuelType: null,
   year: null,
+  image: null,
 });
 const showVehicleInfo = (vehicleInformation: VehicleInformationItem) => {
-  carInfo.value = vehicleInformation;
-  if (vehicleInformation.fuelType == "0") {
-    carInfo.value.fuelType = "92汽油";
-  } else if (vehicleInformation.fuelType == "1") {
-    carInfo.value.fuelType = "95汽油";
-  } else if (vehicleInformation.fuelType == "2") {
-    carInfo.value.fuelType = "柴油";
-  } else if (vehicleInformation.fuelType == "3") {
-    carInfo.value.fuelType = "新能源";
-  }
-  carVisible.value = true;
+  let id = vehicleInformation.id;
+  getVehicleInformationById(id).then((res: any) => {
+    if (res.code == 200) {
+      carInfo.value = res.data;
+      if (res.data.fuelType == "0") {
+        carInfo.value.fuelType = "92汽油";
+      } else if (res.data.fuelType == "1") {
+        carInfo.value.fuelType = "95汽油";
+      } else if (res.data.fuelType == "2") {
+        carInfo.value.fuelType = "柴油";
+      } else if (res.data.fuelType == "3") {
+        carInfo.value.fuelType = "新能源";
+      }
+      carVisible.value = true;
+    }
+  });
 };
 // 展示详细的工程师信息
 const workerVisible = ref(false);
-const workerInfo = ref<WorkerItem>({
+const workerInfo = ref<WorkerItem | any>({
   id: null,
   realName: null,
+  tel: null,
   sex: null,
   avatar: null,
   level: null,
 });
-const showWorkerVisibleInfo = (workerInformation: WorkerItem) => {
-  workerInfo.value = workerInformation;
-  if (workerInformation.level == "0") {
-    workerInfo.value.level = "初级";
-  } else if (workerInformation.level == "1") {
-    workerInfo.value.level = "中级";
-  } else if (workerInformation.level == "2") {
-    workerInfo.value.level = "高级";
-  }
-  if (workerInformation.sex == "0") {
-    workerInfo.value.sex = "男";
-  } else if (workerInformation.sex == "1") {
-    workerInfo.value.sex = "女";
-  } else if (workerInformation.sex == "2") {
-    workerInfo.value.sex = "未知";
-  }
-  workerVisible.value = true;
+const showWorkerVisibleInfo = (workerInformation: WorkerItem, tel: string) => {
+  let id = workerInformation.id;
+  getWorkerById(id).then((res: any) => {
+    if (res.code == 200) {
+      workerInfo.value = res.data;
+      workerInfo.value.tel = tel;
+      if (res.data.level == "0") {
+        workerInfo.value.level = "初级";
+      } else if (res.data.level == "1") {
+        workerInfo.value.level = "中级";
+      } else if (res.data.level == "2") {
+        workerInfo.value.level = "高级";
+      }
+      if (res.data.sex == "0") {
+        workerInfo.value.sex = "男";
+      } else if (res.data.sex == "1") {
+        workerInfo.value.sex = "女";
+      } else if (res.data.sex == "2") {
+        workerInfo.value.sex = "未知";
+      }
+      workerVisible.value = true;
+    }
+  });
 };
 // 展示详细的保养工单信息
 const commentAndFeesVisible = ref(false);
