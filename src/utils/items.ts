@@ -49,6 +49,7 @@ export interface VehicleInformationItem {
     color: string | null;
     fuelType: string | null;
     year: string | null;
+    image: string | null
 }
 // 工程师管理使用，工程师绑定的用户部分信息
 export interface User {
