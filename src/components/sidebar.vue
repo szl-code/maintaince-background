@@ -142,12 +142,12 @@ const items = [
     title: "维修厂管理",
     permiss: "12",
   },
-  {
-    icon: "Warning",
-    index: "/permission",
-    title: "权限管理",
-    permiss: "13",
-  },
+  // {
+  //   icon: "Warning",
+  //   index: "/permission",
+  //   title: "权限管理",
+  //   permiss: "13",
+  // },
 ];
 
 const route = useRoute();
