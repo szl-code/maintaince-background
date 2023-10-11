@@ -113,6 +113,7 @@ import {
 } from "../../api/workers";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { userInformation, updateOneUser } from "../../api/users";
+import { updateUserRole } from "../../api/userRole";
 
 const tableData = ref<MaintenanceWorkers[]>([]);
 const role = localStorage.getItem("ms_role");
@@ -175,10 +176,16 @@ const handleExamineAccess = (worker: any) => {
             updateOneUser({ id: worker.createBy, userType: "2" })
               .then((res2: any) => {
                 if (res2.code == 200) {
-                  ElMessage.success({ message: res.msg, duration: 1000 });
-                  setTimeout(() => {
-                    getData();
-                  }, 1000);
+                  updateUserRole({ userId: worker.createBy, roleId: "2" }).then(
+                    (res3: any) => {
+                      if (res3.code == 200) {
+                        ElMessage.success({ message: res.msg, duration: 1000 });
+                        setTimeout(() => {
+                          getData();
+                        }, 1000);
+                      }
+                    }
+                  );
                 }
               })
               .catch(() => {
