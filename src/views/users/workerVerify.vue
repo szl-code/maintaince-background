@@ -43,18 +43,9 @@
       <el-col :span="4">
         <div class="box">
           <el-image
-            :src="splitImg(item.avatar)[0]"
+            :src="item.avatar"
             fit="contain"
-            :preview-src-list="[splitImg(item.avatar)[0]]"
-          />
-        </div>
-      </el-col>
-      <el-col :span="4">
-        <div class="box">
-          <el-image
-            :src="splitImg(item.avatar)[1]"
-            fit="contain"
-            :preview-src-list="[splitImg(item.avatar)[1]]"
+            :preview-src-list="[item.avatar]"
           />
         </div>
       </el-col>
@@ -77,6 +68,15 @@
         </div>
       </el-col>
       <el-col :span="4">
+        <div class="box">
+          <el-image
+            :src="splitImg(item.certificate)[2]"
+            fit="contain"
+            :preview-src-list="[splitImg(item.certificate)[2]]"
+          />
+        </div>
+      </el-col>
+      <el-col :span="4">
         <template #default>
           <div
             style="
@@ -87,7 +87,7 @@
             "
           >
             <div>
-              <el-button type="primary" @click="handleExamineAccess(item.id)"
+              <el-button type="primary" @click="handleExamineAccess(item)"
                 >同意</el-button
               >
             </div>
@@ -112,7 +112,7 @@ import {
   updateOneWorker,
 } from "../../api/workers";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { userInformation } from "../../api/users";
+import { userInformation, updateOneUser } from "../../api/users";
 
 const tableData = ref<MaintenanceWorkers[]>([]);
 const role = localStorage.getItem("ms_role");
@@ -161,24 +161,32 @@ const splitImg = (img: any) => {
 };
 
 // 通过审核
-const handleExamineAccess = (workerId: any) => {
+const handleExamineAccess = (worker: any) => {
   // 二次确认通过审核
-  ElMessageBox.confirm(`确定通过工程师${workerId}的审核吗？`, "提示", {
+  ElMessageBox.confirm(`确定通过工程师${worker.id}的审核吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
-      const data = new FormData();
-      data.append(
-        "maintenanceWorker",
-        JSON.stringify({ id: workerId, status: "1" })
-      );
-      updateOneWorker(data)
+      updateOneWorker({
+        maintenanceWorker: JSON.stringify({ id: worker.id, status: "1" }),
+      })
         .then((res: any) => {
           if (res.code == 200) {
-            ElMessage.success({ message: res.msg, duration: 1000 });
-            setTimeout(() => {
-              getData();
-            }, 1000);
+            updateOneUser({ id: worker.createBy, userType: "2" })
+              .then((res2: any) => {
+                if (res2.code == 200) {
+                  ElMessage.success({ message: res.msg, duration: 1000 });
+                  setTimeout(() => {
+                    getData();
+                  }, 1000);
+                }
+              })
+              .catch(() => {
+                ElMessage.error({
+                  message: "服务器异常，请稍后再试",
+                  duration: 1000,
+                });
+              });
           }
         })
         .catch(() => {
