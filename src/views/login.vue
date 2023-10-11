@@ -93,7 +93,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
             permiss.handleSet(keys.value);
             localStorage.setItem("ms_keys", JSON.stringify(keys.value));
             userInformation().then((res1: any) => {
-              localStorage.setItem("avatar", res1.avatar);
+              localStorage.setItem("avatar", res1.data.avatar);
               loading.close();
               router.push("/");
             });
