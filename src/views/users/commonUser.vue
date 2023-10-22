@@ -368,6 +368,7 @@ import {
 import { timeFormate } from "../../utils/timeFormat";
 import { rules } from "../../utils/rules";
 import TopMenu from "../../components/topMenu.vue";
+import { addUserRole } from "../../api/userRole";
 
 // 展示数据的结构
 interface TableItem {
@@ -698,12 +699,16 @@ const addUser = async (formEl: FormInstance | undefined) => {
     if (valid) {
       form.email = form.email ? form.email : null;
       addOneUser(form).then((res: any) => {
-        if (res.code == 200) {
-          ElMessage.success({ message: "新增成功", duration: 500 });
-          addVisible.value = false;
-          setTimeout(() => {
-            location.reload();
-          }, 500);
+        if (res.code == 200 && res.data) {
+          addUserRole({ userId: res.data, roleId: "1" }).then((res1: any) => {
+            if (res1.code == 200) {
+              ElMessage.success({ message: "新增成功", duration: 500 });
+              addVisible.value = false;
+              setTimeout(() => {
+                location.reload();
+              }, 500);
+            }
+          });
         }
       });
     }
