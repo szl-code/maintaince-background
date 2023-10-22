@@ -11,3 +11,15 @@ export function updateUserRole(data: any) {
         data
     })
 }
+
+// 添加用户角色
+export function addUserRole(data: any) {
+    return request({
+        url: "/userRole/insert",
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
