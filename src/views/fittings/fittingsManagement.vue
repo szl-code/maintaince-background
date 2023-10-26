@@ -766,7 +766,17 @@ const handleEdit = (row: any) => {
     brands.value = res.data;
   });
 
-  form = row;
+  form.id = row.id;
+  form.name = row.name;
+  form.model = row.model;
+  form.num = row.num;
+  form.unitPrice = row.unitPrice;
+  form.shop = row.shop;
+  form.image = row.image;
+  form.description = row.description;
+  form.type = row.type;
+  form.brand = row.brand;
+
   editVisible.value = true;
 };
 
