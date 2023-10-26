@@ -82,7 +82,7 @@ request.interceptors.response.use(
   (response) => {
     const result = response.data
     // 后端返回的状态码为 200 表示处理成功
-    if (result.code == 200) {
+    if (result.code == 200 || current_url == "/menu/delete" || current_url == "/role/delete") {
       return Promise.resolve(result)
     }
     // 如果未登录或者登录过期
