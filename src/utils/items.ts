@@ -78,3 +78,31 @@ export interface MaintenanceWorkers {
     updateTim: string | null;
     delFlag: number | null;
 }
+
+// 权限字段
+export interface MenuItem {
+    id: string | null;
+    menuName: string | null;
+    path: string | null;
+    visible: string | null;
+    status: string | null;
+    createBy: string | null;
+    createTime: string | null;
+    updateBy: string | null;
+    updateTime: string | null;
+    delFlag: number | null;
+    remark: string | null;
+}
+// 角色字段
+export interface RoleItem {
+    id: string | null;
+    name: string | null;
+    roleKey: string | null;
+    status: string | null;
+    delFlag: number | null;
+    createBy: string | null;
+    createTime: string | null;
+    updateBy: string | null;
+    updateTime: string | null;
+    remark: string | null;
+}
