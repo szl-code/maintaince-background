@@ -810,7 +810,7 @@ const addVisible = ref(false);
 var form = reactive<any>({
   // 绑定的用户用
   user: {
-    userId: null,
+    id: null,
     nickName: null,
     region: null,
     oldRegion: null,
@@ -846,44 +846,6 @@ const flag = ref(false);
 // 用于刷新地址选择器组件，true-展示组件（重置组件），false-不展示组件（销毁组件）
 const isShow = ref(true);
 
-// 新增工程师
-const handleAdd = () => {
-  form.nickName = null;
-  form.email = null;
-  form.password = null;
-  form.tel = null;
-  form.sex = "0";
-  form.avatar = null;
-  form.realName = null;
-  flag.value = false;
-  isShow.value = false;
-  setTimeout(() => {
-    isShow.value = true;
-    addVisible.value = true;
-  }, 100);
-};
-
-// 提交新增的工程师信息
-const addUser = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
-  await formEl.validate((valid, fields) => {
-    if (valid && form.region) {
-      form.email = form.email ? form.email : null;
-      addOneWorker(form).then((res: any) => {
-        if (res.code == 200) {
-          ElMessage.success({ message: "新增成功", duration: 500 });
-          addVisible.value = false;
-          setTimeout(() => {
-            location.reload();
-          }, 500);
-        }
-      });
-    } else if (valid) {
-      flag.value = true;
-    }
-  });
-};
-
 // 编辑工程师
 const handleEdit = (row: any) => {
   // 绑定的用户用
@@ -894,7 +856,16 @@ const handleEdit = (row: any) => {
   form.user.email = row.user.email;
   form.user.tel = row.user.tel;
   // 工程师用
-  form.worker = row.maintenanceWorkers;
+  form.worker.id = row.maintenanceWorkers.id;
+  form.worker.idCard = row.maintenanceWorkers.idCard;
+  form.worker.realName = row.maintenanceWorkers.realName;
+  form.worker.sex = row.maintenanceWorkers.sex;
+  form.worker.avatar = row.maintenanceWorkers.avatar;
+  form.worker.certificate = row.maintenanceWorkers.certificate;
+  form.worker.level = row.maintenanceWorkers.level;
+  form.worker.deposit = row.maintenanceWorkers.deposit;
+  form.worker.commentStar = row.maintenanceWorkers.commentStar;
+  form.worker.commentNum = row.maintenanceWorkers.commentNum;
 
   flag.value = false;
   isShow.value = false;
