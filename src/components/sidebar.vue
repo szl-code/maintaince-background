@@ -72,7 +72,7 @@ const items = [
       },
       {
         index: "/blockManager",
-        title: "区域管理员",
+        title: "区域经理",
         permiss: "6",
       },
     ],
@@ -142,12 +142,23 @@ const items = [
     title: "维修厂管理",
     permiss: "12",
   },
-  // {
-  //   icon: "Warning",
-  //   index: "/permission",
-  //   title: "权限管理",
-  //   permiss: "13",
-  // },
+  {
+    icon: "Warning",
+    title: "权限和角色",
+    permiss: "13",
+    subs: [
+      {
+        index: "/permission",
+        title: "权限管理",
+        permiss: "17",
+      },
+      {
+        index: "/role",
+        title: "角色管理",
+        permiss: "18",
+      },
+    ],
+  },
 ];
 
 const route = useRoute();
