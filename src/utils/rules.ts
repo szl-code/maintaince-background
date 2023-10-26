@@ -76,4 +76,9 @@ export const rules = ref<FormRules>({
     ],
 
 
+    menuName: [{ required: true, message: "权限名称不能为空", trigger: "blur" }],
+    path: [{ required: true, message: "权限路径不能为空", trigger: "blur" }],
+    status: [{ required: true, message: "状态不能为空", trigger: "blur" }],
+
+
 });
