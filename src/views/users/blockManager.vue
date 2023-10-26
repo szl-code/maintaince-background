@@ -456,7 +456,7 @@ const getData = () => {
   });
 };
 
-// 初始化加载要展示的区域管理员数据
+// 初始化加载要展示的区域经理数据
 getData();
 
 // 默认选中的菜单下标
@@ -496,7 +496,7 @@ const handleSearch = () => {
       ElMessage.success({ message: "查询成功", duration: 1000 });
       tableData.value = [res.data];
     } else {
-      ElMessage.error({ message: "区域管理员ID不存在", duration: 1000 });
+      ElMessage.error({ message: "区域经理ID不存在", duration: 1000 });
       tableData.value = [];
     }
 
@@ -510,7 +510,7 @@ const handlePageChange = (val: number) => {
   getData();
 };
 
-// 保存被选中的区域管理员的id
+// 保存被选中的区域经理的id
 const selectedBlockManagerIds = ref<any[]>([]);
 
 // 多选操作变化时执行的方法
@@ -556,11 +556,11 @@ const deleteUserReal = (idList: any) => {
     });
 };
 
-// 彻底删除单个区域管理员操作
+// 彻底删除单个区域经理操作
 const handleDeleteOneReal = (id: string) => {
   // 二次确认删除
   ElMessageBox.confirm(
-    `彻底删除后无法恢复，确定要删除区域管理员 ${id} 吗？`,
+    `彻底删除后无法恢复，确定要删除区域经理 ${id} 吗？`,
     "提示",
     {
       type: "warning",
@@ -572,15 +572,15 @@ const handleDeleteOneReal = (id: string) => {
     .catch(() => {});
 };
 
-// 彻底删除多个区域管理员操作
+// 彻底删除多个区域经理操作
 const handleDeleteSelectedReal = () => {
   if (selectedBlockManagerIds.value.length <= 0) {
-    ElMessage.error("请选择要彻底删除的区域管理员");
+    ElMessage.error("请选择要彻底删除的区域经理");
     return;
   }
   // 二次确认删除
   ElMessageBox.confirm(
-    "彻底删除后无法恢复，确定要删除这些区域管理员吗？",
+    "彻底删除后无法恢复，确定要删除这些区域经理吗？",
     "提示",
     {
       type: "warning",
@@ -592,10 +592,10 @@ const handleDeleteSelectedReal = () => {
     .catch(() => {});
 };
 
-// 逻辑删除单个区域管理员操作
+// 逻辑删除单个区域经理操作
 const handleDeleteOne = (id: string) => {
   // 二次确认删除
-  ElMessageBox.confirm(`确定要删除区域管理员 ${id} 吗？`, "提示", {
+  ElMessageBox.confirm(`确定要删除区域经理 ${id} 吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -604,14 +604,14 @@ const handleDeleteOne = (id: string) => {
     .catch(() => {});
 };
 
-// 逻辑删除多个区域管理员操作
+// 逻辑删除多个区域经理操作
 const handleDeleteSelected = () => {
   if (selectedBlockManagerIds.value.length <= 0) {
-    ElMessage.error("请选择要删除的区域管理员");
+    ElMessage.error("请选择要删除的区域经理");
     return;
   }
   // 二次确认删除
-  ElMessageBox.confirm("确定要删除这些区域管理员吗？", "提示", {
+  ElMessageBox.confirm("确定要删除这些区域经理吗？", "提示", {
     type: "warning",
   })
     .then(() => {
@@ -620,10 +620,10 @@ const handleDeleteSelected = () => {
     .catch(() => {});
 };
 
-// 冻结区域管理员
+// 冻结区域经理
 const handleLockOne = (id: string) => {
   // 二次确认冻结
-  ElMessageBox.confirm(`确定要冻结区域管理员${id}吗？`, "提示", {
+  ElMessageBox.confirm(`确定要冻结区域经理${id}吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -631,7 +631,7 @@ const handleLockOne = (id: string) => {
         .then((res: any) => {
           if (res.code == 200) {
             ElMessage.success({
-              message: "冻结区域管理员成功",
+              message: "冻结区域经理成功",
               duration: 1000,
             });
             setTimeout(() => {
@@ -649,10 +649,10 @@ const handleLockOne = (id: string) => {
     .catch(() => {});
 };
 
-// 解冻区域管理员
+// 解冻区域经理
 const handleUnlockOne = (id: string) => {
   // 二次确认解冻
-  ElMessageBox.confirm(`确定要解冻区域管理员${id}吗？`, "提示", {
+  ElMessageBox.confirm(`确定要解冻区域经理${id}吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -660,7 +660,7 @@ const handleUnlockOne = (id: string) => {
         .then((res: any) => {
           if (res.code == 200) {
             ElMessage.success({
-              message: "解冻区域管理员成功",
+              message: "解冻区域经理成功",
               duration: 1000,
             });
             setTimeout(() => {
@@ -678,10 +678,10 @@ const handleUnlockOne = (id: string) => {
     .catch(() => {});
 };
 
-// 还原区域管理员为未删除状态
+// 还原区域经理为未删除状态
 const handleRestoreOne = (id: string) => {
   // 二次确认解冻
-  ElMessageBox.confirm(`确定将区域管理员${id}移出回收站吗？`, "提示", {
+  ElMessageBox.confirm(`确定将区域经理${id}移出回收站吗？`, "提示", {
     type: "warning",
   })
     .then(() => {
@@ -707,7 +707,7 @@ const handleRestoreOne = (id: string) => {
 // 表格编辑时弹窗和保存
 const editVisible = ref(false);
 
-// 表格新增区域管理员时弹窗和保存
+// 表格新增区域经理时弹窗和保存
 const addVisible = ref(false);
 
 // 编辑和新增表格的数据
@@ -739,7 +739,7 @@ const flag = ref(false);
 // 用于刷新地址选择器组件，true-展示组件（重置组件），false-不展示组件（销毁组件）
 const isShow = ref(true);
 
-// 新增区域管理员
+// 新增区域经理
 const handleAdd = () => {
   form.id = null;
   form.nickName = null;
@@ -760,7 +760,7 @@ const handleAdd = () => {
   }, 100);
 };
 
-// 提交新增的区域管理员信息
+// 提交新增的区域经理信息
 const addUser = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
@@ -824,7 +824,7 @@ function beforeUploadForm(file: any) {
   return extension;
 }
 
-// 编辑区域管理员
+// 编辑区域经理
 const handleEdit = (row: any) => {
   form.oldRegion = row.region;
   form.region = null;
@@ -858,7 +858,7 @@ function regionChange(data: any) {
   }
 }
 
-// 提交修改后的区域管理员信息
+// 提交修改后的区域经理信息
 const saveEdit = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   await formEl.validate((valid, fields) => {
