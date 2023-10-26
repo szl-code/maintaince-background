@@ -46,6 +46,7 @@
             <div v-else-if="scope.row.incomeType == '2'">保养服务</div>
             <div v-else-if="scope.row.incomeType == '3'">维修配件费</div>
             <div v-else-if="scope.row.incomeType == '4'">保养配件费</div>
+            <div v-else>其他费用</div>
           </template>
         </el-table-column>
         <el-table-column width="120" label="预收入" :align="'center'"
