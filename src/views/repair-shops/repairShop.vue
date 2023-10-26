@@ -622,7 +622,11 @@ const addUser = async (formEl: FormInstance | undefined) => {
 
 // 编辑维修厂
 const handleEdit = (row: any) => {
-  form = row;
+  form.id = row.id;
+  form.name = row.name;
+  form.tel = row.tel;
+  form.image = row.image;
+
   editVisible.value = true;
 };
 // 提交修改后的维修厂信息
