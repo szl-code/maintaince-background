@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
                 path: '/blockManager',
                 name: 'blockManager',
                 meta: {
-                    title: '区域管理员',
+                    title: '区域经理',
                     permiss: '6',
                 },
                 component: () => import('../views/users/blockManager.vue'),
@@ -103,15 +103,6 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('../views/repair-shops/repairShop.vue'),
             },
             {
-                path: '/permission',
-                name: 'permission',
-                meta: {
-                    title: '权限管理',
-                    permiss: '13',
-                },
-                component: () => import('../views/permissions/permission.vue'),
-            },
-            {
                 path: '/brandsManagement',
                 name: 'brandsManagement',
                 meta: {
@@ -137,6 +128,25 @@ const routes: RouteRecordRaw[] = [
                     permiss: '16',
                 },
                 component: () => import('../views/users/userPerson.vue'),
+            },
+
+            {
+                path: '/permission',
+                name: 'permission',
+                meta: {
+                    title: '权限管理',
+                    permiss: '17',
+                },
+                component: () => import('../views/permissionsAndRoles/permission.vue'),
+            },
+            {
+                path: '/role',
+                name: 'role',
+                meta: {
+                    title: '角色管理',
+                    permiss: '18',
+                },
+                component: () => import('../views/permissionsAndRoles/role.vue'),
             },
         ],
     },
