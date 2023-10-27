@@ -28,7 +28,7 @@
         <el-menu-item index="3">待接单</el-menu-item>
         <el-menu-item index="4">已接单</el-menu-item>
         <el-menu-item index="5">待支付配件费用</el-menu-item>
-        <el-menu-item index="6">维修中</el-menu-item>
+        <el-menu-item index="6">保养中</el-menu-item>
         <el-menu-item index="7">待支付服务费用</el-menu-item>
         <el-menu-item index="8">未评价</el-menu-item>
         <el-menu-item index="9">已完成</el-menu-item>
@@ -63,6 +63,12 @@
           prop="upKeep.id"
           label="保养工单ID"
           width="180"
+          :align="'center'"
+        ></el-table-column>
+        <el-table-column
+          width="120"
+          prop="upKeep.upkeepCategoryId"
+          label="保养项目"
           :align="'center'"
         ></el-table-column>
         <el-table-column
@@ -497,15 +503,9 @@ import {
   CircleCheckFilled,
   CircleCloseFilled,
   Search,
-  Plus,
 } from "@element-plus/icons-vue";
 import { timeFormate } from "../../utils/timeFormat";
-import { rules } from "../../utils/rules";
-import {
-  getAllWorkerNoPage,
-  getWorkerById,
-  getWorkerWithUser,
-} from "../../api/workers";
+import { getWorkerById, getWorkerWithUser } from "../../api/workers";
 import { userInformation } from "../../api/users";
 import { getVehicleInformationById } from "../../api/vehicleInformation";
 
@@ -842,21 +842,6 @@ const handleRestoreOne = (id: string) => {
     .catch(() => {});
 };
 
-// 表格编辑时弹窗和保存
-const editVisible = ref(false);
-
-// 表格新增保养工单时弹窗和保存
-const addVisible = ref(false);
-
-// 校验规则
-const ruleFormRef = ref<FormInstance>();
-
-// 清空新增表格数据
-const resetForm = (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
-  formEl.resetFields();
-};
-
 // 展示详细的车辆信息
 const carVisible = ref(false);
 const carInfo = ref<VehicleInformationItem>({
@@ -1017,11 +1002,5 @@ const changeOrderStatus = (workerId: any) => {
   margin: auto;
   width: 40px;
   height: 40px;
-}
-
-el-table-column {
-  overflow: hidden; /* 隐藏溢出部分 */
-  text-overflow: ellipsis; /* 显示省略号 */
-  white-space: nowrap; /* 禁止文本换行 */
 }
 </style>
