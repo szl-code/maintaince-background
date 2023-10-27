@@ -29,6 +29,7 @@
         <el-menu-item index="4">保养服务费</el-menu-item>
         <el-menu-item index="5">维修配件费</el-menu-item>
         <el-menu-item index="6">保养配件费</el-menu-item>
+        <el-menu-item index="7">拖车费</el-menu-item>
       </el-menu>
       <!-- 批量逻辑删除按钮 -->
       <!-- 数据展示表格 -->
@@ -46,6 +47,7 @@
             <div v-else-if="scope.row.incomeType == '2'">保养服务</div>
             <div v-else-if="scope.row.incomeType == '3'">维修配件费</div>
             <div v-else-if="scope.row.incomeType == '4'">保养配件费</div>
+            <div v-else-if="scope.row.incomeType == '5'">拖车费</div>
             <div v-else>其他费用</div>
           </template>
         </el-table-column>
@@ -169,6 +171,8 @@ const handleSelect = (key: string, keyPath: string[]) => {
     query.incomeType = "3";
   } else if (key === "6") {
     query.incomeType = "4";
+  } else if (key === "7") {
+    query.incomeType = "5";
   }
   query.pageNum = 1;
   activeIndex.value = key;
