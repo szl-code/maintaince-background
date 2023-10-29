@@ -232,3 +232,16 @@ export function addOneFittingsType(data: any) {
         data,
     })
 }
+
+
+// 条件不分页查询工单所用配件
+export function getOrderAllFitting(data: any) {
+    return request({
+        url: '/fitting/selectAll',
+        method: 'post',
+        headers: {
+            'Content-Type': CONTENT_TYPE.jsonData
+        },
+        data
+    })
+}
