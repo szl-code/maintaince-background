@@ -212,6 +212,16 @@
             >
           </template>
         </el-table-column>
+        <el-table-column width="120" label="所用配件" :align="'center'">
+          <template #default="scope">
+            <el-button
+              type="success"
+              text
+              @click="showfittingInfo(scope.row.upKeep)"
+              >查看详情</el-button
+            >
+          </template>
+        </el-table-column>
 
         <el-table-column
           width="180"
@@ -428,6 +438,62 @@
         </span>
       </template>
     </el-dialog>
+    <!-- 工单所用配件信息弹出框 -->
+    <el-dialog
+      title="工单所用配件信息"
+      v-model="fittingInfoVisible"
+      width="50%"
+    >
+      <el-table
+        height="500"
+        :data="fittingInfo"
+        :border="true"
+        style="width: 100%"
+      >
+        <el-table-column
+          prop="name"
+          label="配件名称"
+          width="180"
+          :align="'center'"
+          show-overflow-tooltip
+        />
+        <el-table-column width="80" label="图片" :align="'center'">
+          <template #default="scope">
+            <el-image
+              class="table-td-thumb"
+              :src="scope.row.image"
+              :z-index="10"
+              :preview-src-list="[scope.row.image]"
+              preview-teleported
+            >
+            </el-image>
+          </template>
+        </el-table-column>
+        <el-table-column
+          show-overflow-tooltip
+          prop="model"
+          label="型号"
+          :align="'center'"
+        />
+        <el-table-column
+          show-overflow-tooltip
+          prop="shop"
+          label="供应商"
+          :align="'center'"
+        />
+        <el-table-column prop="num" label="数量" :align="'center'" width="80" />
+        <el-table-column width="80" label="单价" :align="'center'">
+          <template #default="scope">
+            <div>￥{{ scope.row.unitPrice }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column width="80" label="总价" :align="'center'">
+          <template #default="scope">
+            <div>￥{{ scope.row.price }}</div>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
     <!-- 派单选择工程师弹出框 -->
     <el-dialog title="选择工程师" v-model="chooseWorkerVisible" width="50%">
       <el-table
@@ -508,6 +574,7 @@ import { timeFormate } from "../../utils/timeFormat";
 import { getWorkerById, getWorkerWithUser } from "../../api/workers";
 import { userInformation } from "../../api/users";
 import { getVehicleInformationById } from "../../api/vehicleInformation";
+import { getOrderAllFitting } from "../../api/fittings";
 
 // 展示数据的结构
 interface UpkeepItem {
@@ -935,6 +1002,28 @@ const showCommentAndFees = (upKeep: UpkeepItem) => {
   commentAndFeesInfo.value = upKeep;
   commentAndFeesVisible.value = true;
 };
+
+// 展示保养工单所用到的配件信息
+const fittingInfoVisible = ref(false);
+const fittingInfo = ref<any>({
+  name: null,
+  model: null,
+  num: 0,
+  shop: null,
+  image: null,
+  price: 0,
+  unitPrice: 0,
+});
+const showfittingInfo = (upkeep: UpkeepItem) => {
+  const upkeepId = upkeep.id;
+  getOrderAllFitting({ upkeepId: upkeepId }).then((res: any) => {
+    if (res.code == 200) {
+      fittingInfo.value = res.data;
+      fittingInfoVisible.value = true;
+    }
+  });
+};
+
 // 派单处理相关
 const chooseWorkerVisible = ref(false);
 const workerListToChoose = ref<any>({
