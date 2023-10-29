@@ -173,7 +173,11 @@ const handleExamineAccess = (worker: any) => {
       })
         .then((res: any) => {
           if (res.code == 200) {
-            updateOneUser({ id: worker.createBy, userType: "2" })
+            updateOneUser({
+              id: worker.createBy,
+              userType: "2",
+              maintenanceWorkerId: worker.id,
+            })
               .then((res2: any) => {
                 if (res2.code == 200) {
                   updateUserRole({ userId: worker.createBy, roleId: "2" }).then(
