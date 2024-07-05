@@ -160,7 +160,7 @@ import {
 } from "../../api/users";
 
 const ms_role = localStorage.getItem("ms_role");
-const role: string = ms_role === "3" ? "超级管理员" : "区域经理";
+const role: string = ms_role === "4" ? "超级管理员" : "区域经理";
 const name = localStorage.getItem("ms_username");
 // 暂存图片数据
 const imgData = ref();
@@ -231,6 +231,7 @@ const saveAvatar = () => {
   });
   dialogVisible.value = false;
 };
+//hdjwdjj
 // 校验规则
 const ruleFormRef = ref<FormInstance>();
 // 控制地址选择器后的CircleCloseFilled图标是否展示，false-不展示，true-展示
